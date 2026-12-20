@@ -1,0 +1,305 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FC 27 | Adaletli Fikstür</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#080d17;--panel:#111b2b;--line:#26364b;--green:#32e69a;--muted:#94a5bb}
+body{margin:0;background:var(--bg);color:#f5f7fb;font-family:Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-weight:bold;background:var(--green);color:#07140e}
+button.secondary{background:#26364b;color:white}
+header{min-height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 5%;position:sticky;top:0;background:#080d17ee;z-index:5}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--green)}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:transparent;color:#bdc9d8;padding:10px}
+nav button.active{background:#183a30;color:var(--green)}
+.container{max-width:1250px;margin:auto;padding:25px 18px}
+.hero{min-height:350px;border-radius:22px;overflow:hidden;background:linear-gradient(90deg,#080d17 5%,#080d17d9 48%,#080d1760),url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1600&q=85') center/cover;display:flex;align-items:center;padding:35px;margin-bottom:22px}
+.hero h1{font-size:clamp(38px,6vw,68px);margin:10px 0}
+.hero h1 span{color:var(--green)}
+.hero p{color:#c1ccda;max-width:480px;line-height:1.7}
+.tag{color:var(--green);font-weight:bold;letter-spacing:3px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px}
+.stat strong{font-size:28px;display:block;margin-top:8px}
+.muted{color:var(--muted);font-size:13px}
+h2{font-size:21px}
+.section{margin-top:25px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px}
+.country{height:155px;border-radius:14px;overflow:hidden;position:relative;background-size:cover;background-position:center;display:flex;align-items:end;padding:15px;font-size:20px;font-weight:bold}
+.country:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#000c)}
+.country span{position:relative}
+.page{display:none}
+.page.active{display:block}
+input,select{width:100%;background:#091321;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}
+label{font-size:13px;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end}
+.wheel{text-align:center;padding:30px;background:linear-gradient(145deg,#142b38,#101827);border:1px solid #315447;border-radius:18px}
+.wheel .result{font-size:27px;font-weight:900;margin:20px;color:var(--green)}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:12px}
+.tablewrap{overflow-x:auto}
+.match{display:grid;grid-template-columns:1fr 110px 1fr;gap:10px;align-items:center;padding:15px;border-bottom:1px solid var(--line);text-align:center}
+.match input{text-align:center;font-size:20px}
+.notice{background:#172d29;border:1px solid #27634c;color:#b9f5dc;padding:13px;border-radius:12px;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:12px}
+@media(max-width:600px){header{display:block;padding:15px}.logo{margin-bottom:12px}nav{gap:2px}nav button{font-size:12px;padding:9px 7px}.hero{min-height:290px;padding:22px}.stats{gap:7px}.card{padding:12px}.stat strong{font-size:21px}.match{grid-template-columns:1fr 75px 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">FC <span>27</span></div>
+ <nav>
+  <button class="active" onclick="showPage('home',this)">Ana Sayfa</button>
+  <button onclick="showPage('players',this)">Oyuncular</button>
+  <button onclick="showPage('wheel',this)">Çark</button>
+  <button onclick="showPage('fixtures',this)">Fikstür</button>
+  <button onclick="showPage('table',this)">Puan Durumu</button>
+ </nav>
+</header>
+
+<main class="container">
+<section id="home" class="page active">
+ <div class="hero">
+  <div>
+   <div class="tag">THE WORLD OF FOOTBALL</div>
+   <h1>FC 27<br><span>ADİL OYUN.</span></h1>
+   <p>Kendi futbol turnuvanı oluştur. Ülkeleri keşfet, takımlarını seç, rakiplerinle mücadele et ve zirveye çık.</p>
+   <button onclick="showPage('players')">TURNUVAYA BAŞLA →</button>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="card stat"><span class="muted">OYUNCULAR</span><strong id="playerCount">0</strong></div>
+  <div class="card stat"><span class="muted">TOPLAM MAÇ</span><strong id="matchCount">0</strong></div>
+  <div class="card stat"><span class="muted">OYNANAN MAÇ</span><strong id="playedCount">0</strong></div>
+ </div>
+ <div class="section">
+  <div class="tag">EXPLORE FOOTBALL</div>
+  <h2>Futbolun ülkelerini keşfet</h2>
+  <div class="grid">
+   <div class="country" style="background-image:url('https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=700&q=80')"><span>🇪🇸 İSPANYA</span></div>
+   <div class="country" style="background-image:url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=700&q=80')"><span>🏴 İNGİLTERE</span></div>
+   <div class="country" style="background-image:url('https://images.unsplash.com/photo-1515542622106-78bda8ba0e5b?auto=format&fit=crop&w=700&q=80')"><span>🇮🇹 İTALYA</span></div>
+   <div class="country" style="background-image:url('https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=700&q=80')"><span>🇩🇪 ALMANYA</span></div>
+  </div>
+ </div>
+</section>
+
+<section id="players" class="page">
+ <div class="tag">TEAM MANAGEMENT</div>
+ <h2>Oyuncu yönetimi</h2>
+ <div class="panel">
+  <div class="form">
+   <div><label>Oyuncu adı</label><input id="playerName" placeholder="Oyuncu ismi"></div>
+   <div><label>Takım adı</label><input id="teamName" placeholder="Takım ismi"></div>
+   <button onclick="addPlayer()">+ Oyuncu ekle</button>
+  </div>
+ </div>
+ <div class="section grid" id="playerList"></div>
+</section>
+
+<section id="wheel" class="page">
+ <div class="tag">RANDOM TEAM SELECTOR</div>
+ <h2>Ülke ve takım çarkı</h2>
+ <div class="wheel">
+  <div style="font-size:55px">🌍</div>
+  <div class="muted">1. AŞAMA · ÜLKE SEÇİMİ</div>
+  <div class="result" id="countryResult">Ülke seçilmedi</div>
+  <button onclick="spinCountry()">ÜLKEYİ ÇEVİR</button>
+  <hr style="border-color:#315447;margin:25px 0">
+  <div style="font-size:45px">⚽</div>
+  <div class="muted">2. AŞAMA · TAKIM SEÇİMİ</div>
+  <div class="result" id="teamResult">Takım seçilmedi</div>
+  <button onclick="spinTeam()">TAKIMI ÇEVİR</button>
+ </div>
+ <div class="section">
+  <label>Seçimi hangi oyuncuya atayalım?</label>
+  <select id="wheelPlayer"></select>
+  <button onclick="assignTeam()">TAKIMI OYUNCUYA ATA</button>
+ </div>
+</section>
+
+<section id="fixtures" class="page">
+ <div class="tag">MATCH CENTER</div>
+ <h2>Maç fikstürü</h2>
+ <div class="panel">
+  <div class="form">
+   <div><label>Birinci oyuncu</label><select id="matchA"></select></div>
+   <div><label>İkinci oyuncu</label><select id="matchB"></select></div>
+   <button onclick="addMatch()">MAÇ OLUŞTUR</button>
+  </div>
+ </div>
+ <div class="section panel" id="matchList"></div>
+</section>
+
+<section id="table" class="page">
+ <div class="tag">LEAGUE STANDINGS</div>
+ <h2>🏆 Lig sıralaması</h2>
+ <div class="panel tablewrap">
+  <table>
+   <thead><tr><th>#</th><th>OYUNCU</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>PUAN</th></tr></thead>
+   <tbody id="standings"></tbody>
+  </table>
+ </div>
+ <p class="muted">Galibiyet 3 · Beraberlik 1 · Mağlubiyet 0 puan.</p>
+</section>
+
+<div class="section notice">
+ FC 27 Adaletli Fikstür · İlk sürüm. Veriler şu an bu tarayıcıda saklanır. Ortak internet kullanımı için sonraki aşamada çevrimiçi veritabanı kurulacaktır.
+</div>
+</main>
+<footer>FC 27 · PLAY FAIR · WIN BIG</footer>
+
+<script>
+const leagues={
+"İspanya":["Real Madrid","Barcelona","Atletico Madrid","Sevilla","Villarreal","Real Sociedad","Girona","Athletic Bilbao"],
+"İngiltere":["Arsenal","Liverpool","Manchester City","Manchester United","Chelsea","Tottenham","Newcastle","Aston Villa"],
+"İtalya":["Inter","Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina"],
+"Almanya":["Bayern Münih","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Stuttgart","Frankfurt"],
+"Fransa":["PSG","Marseille","Monaco","Lyon","Lille","Nice"],
+"Hollanda":["Ajax","PSV","Feyenoord","AZ Alkmaar","Twente"],
+"Türkiye":["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Samsunspor"],
+"Portekiz":["Benfica","Porto","Sporting","Braga"]
+};
+
+let players=JSON.parse(localStorage.getItem("fc27players")||"[]");
+let matches=JSON.parse(localStorage.getItem("fc27matches")||"[]");
+let selectedCountry="";
+
+function save(){
+ localStorage.setItem("fc27players",JSON.stringify(players));
+ localStorage.setItem("fc27matches",JSON.stringify(matches));
+ render();
+}
+
+function showPage(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ render();
+}
+
+function addPlayer(){
+ let name=document.getElementById("playerName").value.trim();
+ let team=document.getElementById("teamName").value.trim();
+ if(!name)return alert("Oyuncu adını gir.");
+ if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert("Bu oyuncu zaten kayıtlı.");
+ players.push({id:Date.now(),name,team});
+ document.getElementById("playerName").value="";
+ document.getElementById("teamName").value="";
+ save();
+}
+
+function removePlayer(id){
+ if(!confirm("Oyuncuyu ve maçlarını silmek istiyor musun?"))return;
+ players=players.filter(p=>p.id!==id);
+ matches=matches.filter(m=>m.a!==id&&m.b!==id);
+ save();
+}
+
+function spinCountry(){
+ let names=Object.keys(leagues);
+ selectedCountry=names[Math.floor(Math.random()*names.length)];
+ document.getElementById("countryResult").textContent="🌍 "+selectedCountry;
+ document.getElementById("teamResult").textContent="Takım bekleniyor";
+}
+
+function spinTeam(){
+ if(!selectedCountry)return alert("Önce ülke çarkını çevir.");
+ let teams=leagues[selectedCountry];
+ document.getElementById("teamResult").textContent=teams[Math.floor(Math.random()*teams.length)];
+}
+
+function assignTeam(){
+ let id=Number(document.getElementById("wheelPlayer").value);
+ let team=document.getElementById("teamResult").textContent;
+ if(!id||team==="Takım seçilmedi")return alert("Oyuncu ve takım seç.");
+ let p=players.find(x=>x.id===id);
+ if(p){p.team=team;save();alert(p.name+" oyuncusuna "+team+" atandı.");}
+}
+
+function addMatch(){
+ let a=Number(document.getElementById("matchA").value);
+ let b=Number(document.getElementById("matchB").value);
+ if(!a||!b||a===b)return alert("İki farklı oyuncu seç.");
+ if(matches.some(m=>(m.a===a&&m.b===b)||(m.a===b&&m.b===a)))return alert("Bu eşleşme zaten var.");
+ matches.push({id:Date.now(),a,b,sa:"",sb:""});
+ save();
+}
+
+function setScore(id,key,value){
+ let m=matches.find(x=>x.id===id);
+ if(!m)return;
+ m[key]=value;
+ save();
+}
+
+function removeMatch(id){
+ matches=matches.filter(m=>m.id!==id);
+ save();
+}
+
+function render(){
+ const played=matches.filter(m=>m.sa!==""&&m.sb!==""&&Number.isInteger(+m.sa)&&Number.isInteger(+m.sb)&&+m.sa>=0&&+m.sb>=0);
+ document.getElementById("playerCount").textContent=players.length;
+ document.getElementById("matchCount").textContent=matches.length;
+ document.getElementById("playedCount").textContent=played.length;
+
+ document.getElementById("playerList").innerHTML=players.map(p=>`
+ <div class="card">
+  <div class="muted">OYUNCU</div>
+  <h3>${esc(p.name)}</h3>
+  <p class="muted">⚽ ${esc(p.team||"Takım seçilmedi")}</p>
+  <button class="secondary" onclick="removePlayer(${p.id})">Oyuncuyu sil</button>
+ </div>`).join("")||'<div class="muted">Henüz oyuncu eklenmedi.</div>';
+
+ const options=players.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.team||"Takım yok")}</option>`).join("");
+ ["wheelPlayer","matchA","matchB"].forEach(id=>{
+  let el=document.getElementById(id),old=el.value;
+  el.innerHTML='<option value="">Oyuncu seç</option>'+options;
+  if([...el.options].some(o=>o.value===old))el.value=old;
+ });
+
+ document.getElementById("matchList").innerHTML=matches.map((m,i)=>{
+ let a=players.find(p=>p.id===m.a),b=players.find(p=>p.id===m.b);
+ if(!a||!b)return "";
+ return `<div class="match">
+ <div><b>${esc(a.team||a.name)}</b><div class="muted">${esc(a.name)}</div></div>
+ <div><input type="number" min="0" value="${m.sa}" placeholder="0" onchange="setScore(${m.id},'sa',this.value)"><span class="muted">VS</span><input type="number" min="0" value="${m.sb}" placeholder="0" onchange="setScore(${m.id},'sb',this.value)"></div>
+ <div><b>${esc(b.team||b.name)}</b><div class="muted">${esc(b.name)}</div></div>
+ <button class="secondary" style="grid-column:1/-1" onclick="removeMatch(${m.id})">Maçı sil</button>
+ </div>`;
+ }).join("")||'<div class="muted">Henüz maç oluşturulmadı.</div>';
+
+ let table=players.map(p=>{
+ let s={o:0,g:0,b:0,l:0,av:0,pts:0};
+ played.forEach(m=>{
+ if(m.a!==p.id&&m.b!==p.id)return;
+ let f=+(m.a===p.id?m.sa:m.sb),against=+(m.a===p.id?m.sb:m.sa);
+ s.o++;s.av+=f-against;
+ if(f>against){s.g++;s.pts+=3}
+ else if(f===against){s.b++;s.pts++}
+ else s.l++;
+ });
+ return {p,s};
+ }).sort((x,y)=>y.s.pts-x.s.pts||y.s.av-x.s.av||y.s.g-x.s.g);
+
+ document.getElementById("standings").innerHTML=table.map((x,i)=>`
+ <tr><td>${i+1}</td><td><b>${esc(x.p.name)}</b></td>
+ <td>${x.s.o}</td><td>${x.s.g}</td><td>${x.s.b}</td><td>${x.s.l}</td><td>${x.s.av}</td><td><b>${x.s.pts}</b></td></tr>`).join("");
+}
+
+function esc(v){
+ return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+render();
+</script>
+</body>
+</html>
