@@ -141,7 +141,7 @@ textarea{width:100%;min-height:84px;resize:vertical}
 }
 .flag{width:28px;height:18px;object-fit:cover;border-radius:3px}
 
-/* VS Sahnesi + Maç Skoru & Puan Tablosuna Otomatik Yönlendirme */
+/* VS Sahnesi + İkili Ülke/Takım Kartları + Skor */
 .matchup-box{
   background:#081a12;border:1px solid rgba(185,242,39,.35);border-radius:16px;
   padding:14px 16px;margin-bottom:14px;
@@ -151,16 +151,17 @@ textarea{width:100%;min-height:84px;resize:vertical}
 }
 .matchup-slot{
   background:#0d271b;border:1px solid rgba(185,242,39,.22);border-radius:12px;
-  padding:10px 14px;text-align:center;
+  padding:12px 14px;text-align:center;
 }
 .matchup-slot small{display:block;color:var(--muted);font-size:11px}
-.matchup-slot b{display:block;font-size:16px;color:var(--accent);margin-top:2px}
+.matchup-slot b{display:block;font-size:17px;color:var(--accent);margin-top:2px}
 .matchup-team{
-  margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08);
-  display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#e2f3ea;font-weight:700;
+  margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:#e2f3ea;font-weight:700;flex-wrap:wrap;
 }
+.matchup-country{font-size:11px;color:var(--gold);background:rgba(234,179,8,.14);padding:2px 7px;border-radius:999px}
 .vs-pill{
-  padding:8px 14px;border-radius:999px;background:rgba(234,179,8,.16);
+  padding:9px 15px;border-radius:999px;background:rgba(234,179,8,.16);
   border:1px solid rgba(234,179,8,.45);color:var(--gold);font-weight:900;letter-spacing:.6px;
 }
 .match-score-strip{
@@ -233,7 +234,7 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
     <div class="topbar">
       <div>
         <h1 id="pageTitle">Çark Merkezi</h1>
-        <div class="sub" id="pageSub">Büyük 3'lü çark sahnesi • VS altında takım &amp; skor • Otomatik puan tablosu.</div>
+        <div class="sub" id="pageSub">İkili VS kurasında iki oyuncuya da ayrı ülke &amp; takım çarkı çalışır.</div>
       </div>
       <div class="row">
         <span class="badge" id="logoBadge">Logolar kontrol ediliyor</span>
@@ -252,9 +253,9 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
       <section id="page-wheel">
         <div class="panel">
           <div class="panel-head">
-            <h2>3'lü Kura &amp; Eşleşme Çarkı</h2>
+            <h2>3'lü Kura &amp; İkili VS Çarkı</h2>
             <div class="row">
-              <button id="spinMatchBtn" class="gold">Maç Eşleşmesi Çevir (Farklı 2 Oyuncu)</button>
+              <button id="spinMatchBtn" class="gold">İkili VS + Ülke &amp; Takım Çevir</button>
               <button id="spinAllBtn" class="primary">3 Çarkı Sırayla Çevir</button>
             </div>
           </div>
@@ -264,13 +265,13 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
               <div class="matchup-slot">
                 <small>1. Oyuncu (Ev Sahibi)</small>
                 <b id="homeSlot">—</b>
-                <div class="matchup-team" id="homeTeamSlot"><span class="muted">Takım bekleniyor</span></div>
+                <div class="matchup-team" id="homeTeamSlot"><span class="muted">Ülke &amp; takım bekleniyor</span></div>
               </div>
               <div class="vs-pill">VS</div>
               <div class="matchup-slot">
                 <small>2. Oyuncu (Rakip • Farklı)</small>
                 <b id="awaySlot">—</b>
-                <div class="matchup-team" id="awayTeamSlot"><span class="muted">Takım bekleniyor</span></div>
+                <div class="matchup-team" id="awayTeamSlot"><span class="muted">Ülke &amp; takım bekleniyor</span></div>
               </div>
             </div>
 
@@ -435,7 +436,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const norm=s=>(s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const lastOf=p=>(p?.lastTeam||p?.currentTeam||'').trim();
 
-let state=(()=>{try{const d=JSON.parse(localStorage.getItem(STORAGE)||'null');if(d&&Array.isArray(d.players)&&d.players.length)return d;}catch{}return{players:[{id:'p1',name:'Hasan',currentTeam:'',lastTeam:''},{id:'p2',name:'Mert',currentTeam:'',lastTeam:''},{id:'p3',name:'Emre',currentTeam:'',lastTeam:''}],fixtures:[],history:[],notes:'',doubleLeg:true};})();
+let state=(()=>{try{const d=JSON.parse(localStorage.getItem(STORAGE)||'null');if(d&&Array.isArray(d.players)&&d.players.length)return d;}catch{}return{players:[{id:'p1',name:'Hasan',currentTeam:'',currentCountry:'',lastTeam:''},{id:'p2',name:'Mert',currentTeam:'',currentCountry:'',lastTeam:''},{id:'p3',name:'Emre',currentTeam:'',currentCountry:'',lastTeam:''}],fixtures:[],history:[],notes:'',doubleLeg:true};})();
 let logoCache=JSON.parse(localStorage.getItem(LOGO_CACHE)||'{}');
 let flagImgs={};
 let selCountry='Turkey', selLeague='Trendyol Süper Lig', pickedClub=null, pickedPlayer=0, homePlayer=null, awayPlayer=null, busy=false;
@@ -508,7 +509,7 @@ function spinWheel(canvas,items,mode,ringId,ptrId,cb){
   const n=items.length,sliceDeg=360/n,idx=Math.floor(Math.random()*n);
   const targetAngle=360*7+(360-(idx*sliceDeg+sliceDeg/2));
   const startAngle=angles[mode]||0, delta=targetAngle-(startAngle%360), finalAngle=startAngle+delta;
-  const dur=4200, t0=performance.now(), ring=$(ringId), ptr=$(ptrId);
+  const dur=3600, t0=performance.now(), ring=$(ringId), ptr=$(ptrId);
   ring?.classList.remove('landed'); ring?.classList.add('spinning');
   let lastTick=-1;
   return new Promise(res=>{
@@ -525,17 +526,29 @@ function spinWheel(canvas,items,mode,ringId,ptrId,cb){
   });
 }
 
-function eligibleTeams(c,l,p){const f=norm(lastOf(p)),pool=CLUBS.filter(x=>x.country===c&&x.league===l),alt=f?pool.filter(x=>norm(x.name)!==f):pool;return alt.length?alt:pool;}
+function eligibleTeams(c,l,p,excludeClubName=''){
+  const f=norm(lastOf(p)), ex=norm(excludeClubName);
+  const pool=CLUBS.filter(x=>x.country===c&&x.league===l);
+  let alt=pool.filter(x=>(!f||norm(x.name)!==f)&&(!ex||norm(x.name)!==ex));
+  if(!alt.length&&f)alt=pool.filter(x=>norm(x.name)!==f);
+  return alt.length?alt:pool;
+}
+
+function renderSlotTeam(el,player){
+  if(!player){el.innerHTML='<span class="muted">Ülke &amp; takım bekleniyor</span>';return;}
+  const team=player.currentTeam||'';
+  const country=player.currentCountry||'';
+  if(!team&&!country){el.innerHTML='<span class="muted">Ülke &amp; takım bekleniyor</span>';return;}
+  el.innerHTML=`${team?logoHtml(team,'logo-xs'):''}<span>${esc(team||'—')}</span>${country?`<span class="matchup-country">${esc(country)}</span>`:''}`;
+}
 
 function syncMatchupBar(){
   const hp=homePlayer?state.players.find(x=>x.id===homePlayer.id)||homePlayer:null;
   const ap=awayPlayer?state.players.find(x=>x.id===awayPlayer.id)||awayPlayer:null;
   $('homeSlot').textContent=hp?hp.name:'—';
   $('awaySlot').textContent=ap?ap.name:'—';
-  const hTeam=hp?.currentTeam||'';
-  const aTeam=ap?.currentTeam||'';
-  $('homeTeamSlot').innerHTML=hTeam?`${logoHtml(hTeam,'logo-xs')}<span>${esc(hTeam)}</span>`:'<span class="muted">Takım bekleniyor</span>';
-  $('awayTeamSlot').innerHTML=aTeam?`${logoHtml(aTeam,'logo-xs')}<span>${esc(aTeam)}</span>`:'<span class="muted">Takım bekleniyor</span>';
+  renderSlotTeam($('homeTeamSlot'),hp);
+  renderSlotTeam($('awayTeamSlot'),ap);
   const ready=!!(hp&&ap&&hp.id!==ap.id);
   $('addMatchBtn').disabled=!ready;
   $('saveMatchAndGoTableBtn').disabled=!ready;
@@ -552,6 +565,15 @@ function setCountry(c){
 }
 function setTeam(c){pickedClub=c;$('teamCap').innerHTML=logoHtml(c.name,'logo-xs');$('teamOut').innerHTML=`${logoHtml(c.name,'logo-xs')}${esc(c.name)}`;renderPickedBox();renderCatalog();syncMatchupBar();}
 function setPlayer(p,i){pickedPlayer=i;if(!p)return;$('playerOut').textContent=p.name;const idx=state.players.findIndex(x=>x.id===p.id);if(idx>=0)$('assignSelect').value=String(idx);renderPickedBox();}
+
+function assignClubToPlayer(player,club){
+  if(!player||!club)return;
+  const p=state.players.find(x=>x.id===player.id)||player;
+  p.currentTeam=club.name;
+  p.currentCountry=club.country;
+  p.lastTeam=club.name;
+  state.history.unshift({player:p.name,team:`${club.name} (${club.country})`,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
+}
 
 function renderPickedBox(){
   const idx=+($('assignSelect').value||pickedPlayer||0),p=state.players[idx];
@@ -575,7 +597,7 @@ function renderPlayers(){
   $('playerOut').textContent=state.players[pickedPlayer]?.name||'Oyuncu seç';
   $('playerCountBadge').textContent=`${state.players.length} oyuncu`;
   $('notesInput').value=state.notes||'';
-  $('playerList').innerHTML=state.players.map((p,i)=>`<div class="item"><div class="row">${lastOf(p)?logoHtml(lastOf(p),'logo-xs'):''}<div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">Son takım: ${lastOf(p)||'-'}</div></div></div><button class="danger" data-del="${i}">Sil</button></div>`).join('');
+  $('playerList').innerHTML=state.players.map((p,i)=>`<div class="item"><div class="row">${lastOf(p)?logoHtml(lastOf(p),'logo-xs'):''}<div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">Son takım: ${lastOf(p)||'-'}${p.currentCountry?` • ${esc(p.currentCountry)}`:''}</div></div></div><button class="danger" data-del="${i}">Sil</button></div>`).join('');
   $('playerList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const p=state.players.splice(+b.dataset.del,1)[0];state.fixtures=state.fixtures.filter(f=>f.homeId!==p.id&&f.awayId!==p.id);if(homePlayer?.id===p.id)homePlayer=null;if(awayPlayer?.id===p.id)awayPlayer=null;pickedPlayer=Math.max(0,Math.min(pickedPlayer,state.players.length-1));syncMatchupBar();save();renderPlayers();renderFixtures();renderStandings();});
   hydrateLogos();
 }
@@ -594,7 +616,7 @@ function renderStandings(){
 function updateKPIs(){$('kPlayers').textContent=state.players.length;$('kTeams').textContent=state.players.filter(p=>p.currentTeam).length;$('kMatches').textContent=state.fixtures.filter(f=>f.hg!=null&&f.ag!=null).length;}
 
 const META={
-  wheel:['Çark Merkezi','Büyük 3\'lü çark sahnesi • VS altında takım & skor • Otomatik puan tablosu.'],
+  wheel:['Çark Merkezi','İkili VS kurasında iki oyuncuya da ayrı ülke & takım çarkı çalışır.'],
   clubs:['Kulüpler','8 ligdeki 151 takımı incele ve kuraya hazırla.'],
   players:['Oyuncular','Oyuncu ekle, çıkar ve turnuva notlarını kaydet.'],
   fixtures:['Fikstür & Skor','İsim bazlı fikstür oluştur ve maç skorlarını gir.'],
@@ -612,13 +634,37 @@ $('leagueSelect').onchange=e=>{selLeague=e.target.value;$('leagueTag').textConte
 $('spinTeam').onclick=async()=>{if(busy)return;busy=true;await spinWheel($('teamWheel'),eligibleTeams(selCountry,selLeague,state.players[pickedPlayer]),'team','ringTeam','ptrTeam',setTeam);busy=false;};
 $('spinPlayer').onclick=async()=>{if(busy||!state.players.length)return;busy=true;const p=await spinWheel($('playerWheel'),state.players,'player','ringPlayer','ptrPlayer',setPlayer);homePlayer=p;awayPlayer=null;syncMatchupBar();busy=false;};
 
+// İkili VS: önce farklı 2 oyuncu, sonra 1. oyuncuya ülke+takım, sonra 2. oyuncuya ülke+takım
 $('spinMatchBtn').onclick=async()=>{
   if(busy||state.players.length<2)return;busy=true;
   const p1=await spinWheel($('playerWheel'),state.players,'player','ringPlayer','ptrPlayer',(pl,i)=>{homePlayer=pl;setPlayer(pl,i);});
   const pool2=state.players.filter(x=>x.id!==p1.id);
   drawWheel($('playerWheel'),pool2,'player');
-  const p2=await spinWheel($('playerWheel'),pool2,'player','ringPlayer','ptrPlayer',(pl)=>{awayPlayer=pl;$('playerOut').textContent=`${p1.name} vs ${pl.name}`;});
-  awayPlayer=p2;drawWheel($('playerWheel'),state.players,'player');syncMatchupBar();busy=false;
+  const p2=await spinWheel($('playerWheel'),pool2,'player','ringPlayer','ptrPlayer',(pl)=>{awayPlayer=pl;});
+  awayPlayer=p2;
+  drawWheel($('playerWheel'),state.players,'player');
+  syncMatchupBar();
+
+  const c1=await spinWheel($('countryWheel'),countries,'country','ringCountry','ptrCountry',setCountry);
+  const ls1=Object.keys(LEAGUE_DATA[c1]||{}), l1=ls1[0]||'';
+  selLeague=l1;$('leagueSelect').value=l1;$('leagueTag').textContent=l1;
+  const poolT1=eligibleTeams(c1,l1,p1);
+  drawWheel($('teamWheel'),poolT1,'team');
+  const t1=await spinWheel($('teamWheel'),poolT1,'team','ringTeam','ptrTeam',setTeam);
+  assignClubToPlayer(p1,t1);
+  syncMatchupBar();
+
+  const c2=await spinWheel($('countryWheel'),countries,'country','ringCountry','ptrCountry',setCountry);
+  const ls2=Object.keys(LEAGUE_DATA[c2]||{}), l2=ls2[0]||'';
+  selLeague=l2;$('leagueSelect').value=l2;$('leagueTag').textContent=l2;
+  const poolT2=eligibleTeams(c2,l2,p2,t1?.name||'');
+  drawWheel($('teamWheel'),poolT2,'team');
+  const t2=await spinWheel($('teamWheel'),poolT2,'team','ringTeam','ptrTeam',setTeam);
+  assignClubToPlayer(p2,t2);
+
+  $('playerOut').textContent=`${p1.name} vs ${p2.name}`;
+  save();renderPlayers();renderHistory();renderStandings();renderPickedBox();syncMatchupBar();
+  busy=false;
 };
 
 $('addMatchBtn').onclick=()=>{
@@ -649,18 +695,19 @@ $('spinAllBtn').onclick=async()=>{
   const pl=await spinWheel($('playerWheel'),state.players,'player','ringPlayer','ptrPlayer',setPlayer);
   homePlayer=pl;syncMatchupBar();
   const c=await spinWheel($('countryWheel'),countries,'country','ringCountry','ptrCountry',setCountry);
-  if(c&&pl){const ls=Object.keys(LEAGUE_DATA[c]||{}),l=ls.find(x=>eligibleTeams(c,x,pl).some(t=>norm(t.name)!==norm(lastOf(pl))))||ls[0];selLeague=l;$('leagueSelect').value=l;$('leagueTag').textContent=l;const arr=eligibleTeams(c,l,pl);drawWheel($('teamWheel'),arr,'team');await spinWheel($('teamWheel'),arr,'team','ringTeam','ptrTeam',setTeam);}
+  if(c&&pl){const ls=Object.keys(LEAGUE_DATA[c]||{}),l=ls.find(x=>eligibleTeams(c,x,pl).some(t=>norm(t.name)!==norm(lastOf(pl))))||ls[0];selLeague=l;$('leagueSelect').value=l;$('leagueTag').textContent=l;const arr=eligibleTeams(c,l,pl);drawWheel($('teamWheel'),arr,'team');const t=await spinWheel($('teamWheel'),arr,'team','ringTeam','ptrTeam',setTeam);assignClubToPlayer(pl,t);save();renderHistory();renderPlayers();}
+  syncMatchupBar();
   busy=false;
 };
-$('assignBtn').onclick=()=>{const idx=+($('assignSelect').value||0),p=state.players[idx];if(!pickedClub||!p||(lastOf(p)&&norm(pickedClub.name)===norm(lastOf(p))))return;p.currentTeam=pickedClub.name;p.lastTeam=pickedClub.name;state.history.unshift({player:p.name,team:pickedClub.name,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});save();renderPlayers();renderHistory();renderStandings();renderPickedBox();syncMatchupBar();};
+$('assignBtn').onclick=()=>{const idx=+($('assignSelect').value||0),p=state.players[idx];if(!pickedClub||!p||(lastOf(p)&&norm(pickedClub.name)===norm(lastOf(p))))return;assignClubToPlayer(p,pickedClub);save();renderPlayers();renderHistory();renderStandings();renderPickedBox();syncMatchupBar();};
 $('rescanBtn').onclick=()=>{localStorage.removeItem(LOGO_CACHE);logoCache={};hydrateLogos(true);};
-$('addPlayerBtn').onclick=()=>{const n=$('playerInput').value.trim();if(!n)return;state.players.push({id:String(Date.now()),name:n,currentTeam:'',lastTeam:''});$('playerInput').value='';save();renderPlayers();};
+$('addPlayerBtn').onclick=()=>{const n=$('playerInput').value.trim();if(!n)return;state.players.push({id:String(Date.now()),name:n,currentTeam:'',currentCountry:'',lastTeam:''});$('playerInput').value='';save();renderPlayers();};
 $('notesInput').oninput=e=>{state.notes=e.target.value;save();};
 $('makeFixturesBtn').onclick=()=>{
   if(state.players.length<2)return;const list=[...state.players];if(list.length%2)list.push(null);
   const n=list.length,rounds=n-1,half=n/2,leg1=[];
-  for(let r=0;r<rounds;r++){for(let i=0;i<half;i++){const a=list[i],b=list[n-1-i];if(a&&b)leg1.push({round:r+1,homeId:a.id,awayId:b.id,homeName:a.name,awayName:b.name,homeTeam:'',awayTeam:'',hg:null,ag:null});}const f=list[0],rest=list.slice(1);rest.unshift(rest.pop());list.splice(0,list.length,f,...rest);}
-  const all=[...leg1];if($('doubleLeg').checked)leg1.forEach(m=>all.push({round:m.round+rounds,homeId:m.awayId,awayId:m.homeId,homeName:m.awayName,awayName:m.homeName,homeTeam:'',awayTeam:'',hg:null,ag:null}));
+  for(let r=0;r<rounds;r++){for(let i=0;i<half;i++){const a=list[i],b=list[n-1-i];if(a&&b)leg1.push({round:r+1,homeId:a.id,awayId:b.id,homeName:a.name,awayName:b.name,homeTeam:a.currentTeam||'',awayTeam:b.currentTeam||'',hg:null,ag:null});}const f=list[0],rest=list.slice(1);rest.unshift(rest.pop());list.splice(0,list.length,f,...rest);}
+  const all=[...leg1];if($('doubleLeg').checked)leg1.forEach(m=>all.push({round:m.round+rounds,homeId:m.awayId,awayId:m.homeId,homeName:m.awayName,awayName:m.homeName,homeTeam:m.awayTeam||'',awayTeam:m.homeTeam||'',hg:null,ag:null}));
   state.fixtures=all;save();renderFixtures();renderStandings();
 };
 $('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='fc27-studio.json';a.click();};
