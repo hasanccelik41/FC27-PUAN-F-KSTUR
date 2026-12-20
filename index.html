@@ -1,547 +1,751 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC 27 | Elite Football</title>
+<title>FC 27 • Adaletli Fikstür</title>
 <style>
-:root{--bg:#07111e;--panel:#111f30;--green:#35e69a;--line:#294056;--muted:#a2b2c4}
+:root{--bg:#07111f;--panel:#101e30;--line:#263d56;--green:#b7ff35;--muted:#91a5ba;--white:#f4f8fc}
 *{box-sizing:border-box}
-body{margin:0;background:#07111e;color:#f5f8fc;font-family:Arial,sans-serif}
-button,input,select{font:inherit}
-button{border:0;border-radius:10px;padding:12px 17px;background:var(--green);color:#06150e;font-weight:bold;cursor:pointer}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#183653 0,#07111f 55%);color:var(--white);font:15px/1.5 Inter,system-ui,Segoe UI,Arial}
+header{padding:25px max(18px,calc((100vw - 1180px)/2));border-bottom:1px solid #23394e;background:#07111fdd;position:sticky;top:0;z-index:4;backdrop-filter:blur(12px)}
+.brand{font-weight:900;letter-spacing:1px;font-size:clamp(21px,3vw,30px)}
+.brand span{color:var(--green)}
+.sub,.muted{color:var(--muted)}
+.sub{font-size:12px}
+main{max-width:1180px;margin:auto;padding:22px 18px 60px}
+.hero{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(120deg,#12283d,#0c1828);margin-bottom:18px}
+h1{font-size:clamp(23px,4vw,36px);line-height:1.1;margin:0 0 8px}
+.hero p{margin:0;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tab,button,select,input{font:inherit}
+.tab,button{border:1px solid var(--line);background:#15283d;color:var(--white);padding:10px 14px;border-radius:11px;cursor:pointer}
+.tab.active,.primary{background:var(--green);color:#10200a;border-color:var(--green);font-weight:800}
+.tab:hover,button:hover{filter:brightness(1.12)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.secondary{background:#263b50;color:white}
-header{position:sticky;top:0;z-index:5;background:#07111bf5;border-bottom:1px solid var(--line);padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{font-size:27px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--green)}
-nav{display:flex;gap:5px;flex-wrap:wrap}
-nav button{background:transparent;color:white;padding:10px}
-nav button.active{background:#174832;color:var(--green)}
-main{max-width:1200px;margin:auto;padding:22px 16px}
-.hero{min-height:340px;border-radius:20px;padding:35px;display:flex;align-items:center;background:linear-gradient(90deg,#06101bf5,#06101b55),url('https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=1600') center/cover;border:1px solid var(--line)}
-.hero h1{font-size:clamp(38px,7vw,70px);margin:12px 0}
-.hero h1 span{color:var(--green)}
-.hero p{line-height:1.7;color:#d0dce8}
-.tag{font-size:12px;letter-spacing:3px;color:var(--green);font-weight:bold}
-.panel{background:linear-gradient(145deg,#14253a,#0c1928);border:1px solid var(--line);border-radius:17px;padding:20px;margin:20px 0}
-h2{font-size:21px}
-.muted{color:var(--muted);font-size:13px}
-.page{display:none}
-.page.active{display:block}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.stat{padding:17px;background:#122438;border:1px solid var(--line);border-radius:12px}
-.stat strong{display:block;font-size:27px;color:var(--green);margin-top:8px}
-.wheelbox{text-align:center;min-width:0}
-.wheel-frame{width:min(100%,390px);position:relative;margin:20px auto}
-canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 20px #0009)}
-.pointer{position:absolute;z-index:2;top:-13px;left:50%;transform:translateX(-50%);font-size:36px;color:#fff;text-shadow:0 3px 8px black}
-.center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:62px;height:62px;background:#07111e;border:4px solid var(--green);border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--green);pointer-events:none}
-.result{min-height:32px;color:var(--green);font-size:21px;font-weight:bold;margin:15px 0}
-input,select{width:100%;background:#091725;color:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:6px 0}
-.form{display:flex;gap:10px;align-items:center}
-.form input{flex:1}
-.country-card{text-align:center;background:#122438;border:1px solid var(--line);border-radius:13px;padding:17px}
-.flag{font-size:43px}
-.player-card,.match-card{display:flex;align-items:center;gap:13px;background:#0b1b2b;border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
-.crest{width:54px;height:62px;flex-shrink:0;background:#174b40;clip-path:polygon(0 0,100% 0,90% 75%,50% 100%,10% 75%);display:grid;place-items:center;font-size:12px;font-weight:bold}
-.crest img{width:100%;height:100%;object-fit:contain;padding:4px}
-.tablewrap{overflow-x:auto}
-table{width:100%;min-width:560px;border-collapse:collapse}
-td,th{padding:12px 8px;text-align:center;border-bottom:1px solid var(--line)}
-th{color:var(--green);font-size:12px}
-td:first-child{text-align:left}
-.score-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
-.score-row input{width:65px;text-align:center;font-size:19px}
-footer{text-align:center;color:var(--muted);padding:30px}
-@media(max-width:650px){
- header{align-items:flex-start;flex-direction:column}
- nav button{font-size:12px;padding:9px}
- .hero{padding:22px;min-height:260px}
- .panel{padding:14px}
- .stats{gap:6px}
- .stat{padding:10px;font-size:12px}
- .stat strong{font-size:21px}
- .form{flex-direction:column}
- .form button{width:100%}
-}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}
+.panel{background:linear-gradient(145deg,#12243a,#0e1b2c);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}
+.span4{grid-column:span 4}
+.span6{grid-column:span 6}
+.span12{grid-column:span 12}
+h2{font-size:18px;margin:0 0 12px}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.row>*{min-width:0}
+input,select{background:#081523;border:1px solid var(--line);color:var(--white);border-radius:10px;padding:11px;min-width:0}
+input{flex:1}
+select{width:100%}
+.wheel-wrap{display:grid;place-items:center;padding:12px}
+.wheel{width:min(76vw,340px);aspect-ratio:1;border-radius:50%;border:8px solid #d6e4ef;box-shadow:0 0 0 5px #314b62,0 14px 45px #0009;position:relative;overflow:hidden;transition:transform 5s cubic-bezier(.12,.72,.08,1)}
+.pointer{width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:27px solid var(--green);filter:drop-shadow(0 3px 4px #000);margin-bottom:-8px;z-index:2}
+.result{font-size:18px;font-weight:800;color:var(--green);min-height:30px;text-align:center;margin:8px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:9px;max-height:400px;overflow:auto;margin-top:12px}
+.team{background:#0a1726;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+.team.selected{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.team img{width:55px;height:55px;object-fit:contain;display:block;margin:0 auto 7px}
+.team b{font-size:13px;display:block}
+.team small{color:var(--muted)}
+.stat{font-size:23px;font-weight:900;color:var(--green)}
+.list{display:grid;gap:8px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0a1726}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.notice{background:#342b15;color:#f7d98a;border:1px solid #665326;padding:10px;border-radius:10px;font-size:12px}
+@media(max-width:760px){.span4,.span6{grid-column:span 12}.panel{padding:14px}header{padding:16px}}
 </style>
 </head>
 <body>
+
 <header>
- <div class="logo">FC <span>27</span></div>
- <nav>
-  <button class="active" onclick="page('home',this)">Ana Sayfa</button>
-  <button onclick="page('wheel',this)">Çarklar</button>
-  <button onclick="page('players',this)">Oyuncular</button>
-  <button onclick="page('fixtures',this)">Fikstür</button>
-  <button onclick="page('table',this)">Puan Durumu</button>
- </nav>
+  <div class="brand">FC 27 <span>• ADALETLİ FİKSTÜR</span></div>
+  <div class="sub">Turnuva yönetim merkezi</div>
 </header>
 
 <main>
-<section id="home" class="page active">
- <div class="hero">
-  <div>
-   <div class="tag">THE ULTIMATE FOOTBALL EXPERIENCE</div>
-   <h1>FC 27<br><span>CHAMPIONS</span></h1>
-   <p>Kendi futbol ligini kur. Ülkeleri keşfet.<br>Takımını seç ve şampiyonluğa ulaş.</p>
-   <button onclick="page('wheel')">TURNUVAYA BAŞLA →</button>
-  </div>
- </div>
- <div class="stats">
-  <div class="stat">OYUNCULAR<strong id="countP">0</strong></div>
-  <div class="stat">MAÇLAR<strong id="countM">0</strong></div>
-  <div class="stat">OYNANAN<strong id="countD">0</strong></div>
- </div>
- <div class="panel">
-  <div class="tag">FOOTBALL NATIONS</div>
-  <h2>Futbol ülkeleri</h2>
-  <div class="grid" id="countryCards"></div>
- </div>
+<section class="hero">
+  <h1>Turnuvanın kaderini <span style="color:var(--green)">şansa bırak.</span></h1>
+  <p>Ülke ve takım seçimi • Oyuncular • Fikstür • Canlı puan durumu</p>
 </section>
 
-<section id="wheel" class="page">
- <div class="tag">RANDOM TEAM SELECTOR</div>
- <h2>Ülke ve takım seçimi</h2>
- <div class="panel">
-  <div class="grid">
-   <div class="wheelbox">
-    <h2>🌍 Ülke çarkı</h2>
-    <div class="muted">Bayraklı ülke ruleti</div>
-    <div class="wheel-frame">
-     <div class="pointer">▼</div>
-     <canvas id="countryCanvas" width="600" height="600"></canvas>
-     <div class="center">FC 27</div>
+<div class="tabs">
+  <button class="tab active" data-tab="draw">🎯 Çarklar</button>
+  <button class="tab" data-tab="players">👥 Oyuncular & Takımlar</button>
+  <button class="tab" data-tab="fixtures">📅 Fikstür & Skorlar</button>
+  <button class="tab" data-tab="table">🏆 Puan Tablosu</button>
+</div>
+
+<section id="draw" class="grid">
+  <div class="panel span4">
+    <h2>01 • Ülke seçimi</h2>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="countryWheel" width="600" height="600" class="wheel"></canvas>
     </div>
-    <button id="countryBtn" onclick="spinCountry()">ÜLKEYİ ÇEVİR</button>
-    <div class="result" id="countryResult">Ülke bekleniyor</div>
-   </div>
-   <div class="wheelbox">
-    <h2>🏆 Takım çarkı</h2>
-    <div class="muted">Kulüp armalarıyla takım ruleti</div>
-    <div class="wheel-frame">
-     <div class="pointer">▼</div>
-     <canvas id="teamCanvas" width="600" height="600"></canvas>
-     <div class="center">FC 27</div>
+    <div id="countryResult" class="result">Ülkeler yükleniyor…</div>
+    <button class="primary" id="spinCountry" style="width:100%">ÜLKE ÇARKINI ÇEVİR</button>
+  </div>
+
+  <div class="panel span4">
+    <h2>02 • Lig seçimi</h2>
+    <p class="muted">Seçilen ülkenin ligini belirle.</p>
+    <select id="leagueSelect"><option>Önce ülke seç</option></select>
+    <div class="wheel-wrap">
+      <div class="pointer"></div>
+      <canvas id="teamWheel" width="600" height="600" class="wheel"></canvas>
     </div>
-    <button id="teamBtn" onclick="spinTeam()" disabled>TAKIMI ÇEVİR</button>
-    <div class="result" id="teamResult">Önce ülke seç</div>
-   </div>
+    <div id="teamResult" class="result">Lig seçilince takımlar hazır.</div>
+    <button class="primary" id="spinTeam" style="width:100%" disabled>TAKIM ÇARKINI ÇEVİR</button>
   </div>
- </div>
- <div class="panel">
-  <h2>Takımı oyuncuya ata</h2>
-  <select id="assignPlayer"><option value="">Oyuncu seç</option></select>
-  <button onclick="assignTeam()">TAKIMI OYUNCUYA ATA</button>
- </div>
-</section>
 
-<section id="players" class="page">
- <div class="tag">PLAYER MANAGEMENT</div>
- <h2>Oyuncular</h2>
- <div class="panel">
-  <div class="form">
-   <input id="playerInput" placeholder="Oyuncu adı">
-   <button onclick="addPlayer()">OYUNCU EKLE</button>
+  <div class="panel span4">
+    <h2>03 • Seçilen takım</h2>
+    <div id="pickedTeam" class="muted">Henüz takım seçilmedi.</div>
+    <div style="margin-top:14px">
+      <label class="muted">Takımı oyuncuya ata</label>
+      <select id="assignPlayer"><option>Önce oyuncu ekle</option></select>
+    </div>
+    <button id="assignBtn" class="primary" style="width:100%;margin-top:10px" disabled>TAKIMI ATA</button>
+    <div class="notice" style="margin-top:14px">Aynı takım ikinci bir oyuncuya atanamaz.</div>
   </div>
- </div>
- <div id="playerList"></div>
+
+  <div class="panel span12">
+    <div class="row" style="justify-content:space-between">
+      <h2>Takım kataloğu</h2>
+      <span id="catalogCount" class="muted">Veri bekleniyor…</span>
+    </div>
+    <div class="row">
+      <input id="teamSearch" placeholder="Takım, lig veya ülke ara…">
+      <select id="countryFilter" style="max-width:220px">
+        <option value="">Tüm ülkeler</option>
+      </select>
+    </div>
+    <div id="teamCatalog" class="teamgrid"></div>
+  </div>
 </section>
 
-<section id="fixtures" class="page">
- <div class="tag">MATCH CENTER</div>
- <h2>Fikstür</h2>
- <div class="panel">
-  <p class="muted">Takımı olan oyuncular arasında tek devreli fikstür oluştur.</p>
-  <button onclick="createFixtures()">OTOMATİK FİKSTÜR OLUŞTUR</button>
-  <div id="matchList"></div>
- </div>
+<section id="players" class="grid" hidden>
+  <div class="panel span6">
+    <h2>Oyuncu ekle</h2>
+    <div class="row">
+      <input id="playerName" placeholder="Oyuncu adı">
+      <button class="primary" id="addPlayer">OYUNCU EKLE</button>
+    </div>
+    <p class="muted">Oyuncuları ekleyip takım atamalarını yapabilirsin.</p>
+  </div>
+  <div class="panel span6">
+    <h2>Oyuncu listesi</h2>
+    <div id="playerList" class="list"></div>
+  </div>
 </section>
 
-<section id="table" class="page">
- <div class="tag">LEAGUE STANDINGS</div>
- <h2>🏆 Puan durumu</h2>
- <div class="panel tablewrap">
-  <table>
-   <thead><tr><th>TAKIM / OYUNCU</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th></tr></thead>
-   <tbody id="standings"></tbody>
-  </table>
- </div>
- <p class="muted">Galibiyet 3 puan · Beraberlik 1 puan.</p>
+<section id="fixtures" class="grid" hidden>
+  <div class="panel span12">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h2>Fikstür yönetimi</h2>
+        <p class="muted">Takım atamaları tamamlanınca fikstür oluştur.</p>
+      </div>
+      <button id="makeFixtures" class="primary">FİKSTÜR OLUŞTUR</button>
+    </div>
+    <div id="fixtureList" class="list"></div>
+  </div>
 </section>
+
+<section id="table" class="grid" hidden>
+  <div class="panel span12">
+    <h2>🏆 Puan durumu</h2>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th>
+          </tr>
+        </thead>
+        <tbody id="standings"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="muted" style="padding:20px 2px;font-size:12px">
+  Turnuva verileri bu tarayıcıda saklanır. Farklı cihazlarda ortak kullanım için bulut veritabanı bağlantısı gerekir.
+</footer>
 </main>
-<footer>FC 27 · ELITE FOOTBALL LEAGUE</footer>
 
 <script>
-const nations=[
-{name:"Türkiye",flag:"🇹🇷",teams:["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor","Başakşehir","Samsunspor","Göztepe","Kasımpaşa"]},
-{name:"Almanya",flag:"🇩🇪",teams:["Bayern München","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Stuttgart","Eintracht Frankfurt","Wolfsburg","Freiburg"]},
-{name:"İspanya",flag:"🇪🇸",teams:["Real Madrid","Barcelona","Atletico Madrid","Sevilla","Villarreal","Real Sociedad","Girona","Athletic Bilbao"]},
-{name:"İngiltere",flag:"🏴",teams:["Arsenal","Liverpool","Manchester City","Manchester United","Chelsea","Tottenham","Newcastle","Aston Villa"]},
-{name:"İtalya",flag:"🇮🇹",teams:["Inter","AC Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina"]},
-{name:"Fransa",flag:"🇫🇷",teams:["Paris Saint-Germain","Marseille","Monaco","Lyon","Lille","Nice","Rennes","Lens"]},
-{name:"Portekiz",flag:"🇵🇹",teams:["Benfica","Porto","Sporting CP","Braga","Vitoria SC"]},
-{name:"Hollanda",flag:"🇳🇱",teams:["Ajax","PSV","Feyenoord","AZ Alkmaar","Twente","Utrecht"]}
-];
+const SOURCE='https://r.jina.ai/http://www.fifplay.com/fc-27-clubs/';
 
-const colors=["#15566a","#176b4c","#243e65","#73502b","#365b75","#285d55","#58416c","#315c40"];
-let players=JSON.parse(localStorage.getItem("fc27players")||"[]");
-let matches=JSON.parse(localStorage.getItem("fc27matches")||"[]");
-let selectedCountry=null,selectedTeam=null,busy=false;
-let angles={country:0,team:0};
-const badgeCache={};
+let clubs=[];
+let countries=[];
+let selectedCountry='';
+let selectedLeague='';
+let picked=null;
+let players=JSON.parse(localStorage.fc27players||'[]');
+let fixtures=JSON.parse(localStorage.fc27fixtures||'[]');
+let used=new Set();
 
-function page(id,btn){
- document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
- if(btn)btn.classList.add("active");
- render();
-}
-
-function initials(name){
- return name.split(/\s+/).map(x=>x[0]).join("").slice(0,3).toUpperCase();
-}
-
-// Takım armalarını internet üzerinden bulmayı dener.
-async function getBadge(team){
- if(Object.hasOwn(badgeCache,team))return badgeCache[team];
- badgeCache[team]=null;
- try{
-  const url="https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t="+encodeURIComponent(team);
-  const response=await fetch(url);
-  if(!response.ok)throw Error("Logo servisi yanıt vermedi");
-  const data=await response.json();
-  const club=data.teams?.find(x=>x.strSport==="Soccer")||data.teams?.[0];
-  if(club?.strBadge)badgeCache[team]=club.strBadge;
- }catch(e){}
- return badgeCache[team];
-}
-
-function drawWheel(type){
- const canvas=document.getElementById(type+"Canvas");
- const ctx=canvas.getContext("2d");
- const items=type==="country"
-  ?nations.map(n=>n.name)
-  :(selectedCountry?selectedCountry.teams:["Takım seç"]);
- const angle=angles[type];
- const slice=2*Math.PI/items.length;
- ctx.clearRect(0,0,600,600);
- ctx.save();
- ctx.translate(300,300);
- ctx.rotate(angle);
-
- items.forEach((name,i)=>{
-  const start=-Math.PI/2+i*slice;
-  const middle=start+slice/2;
-  ctx.beginPath();
-  ctx.moveTo(0,0);
-  ctx.arc(0,0,270,start,start+slice);
-  ctx.closePath();
-  ctx.fillStyle=colors[i%colors.length];
-  ctx.fill();
-  ctx.strokeStyle="#d5e8e4";
-  ctx.lineWidth=3;
-  ctx.stroke();
-
-  const x=Math.cos(middle)*178;
-  const y=Math.sin(middle)*178;
-
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.rotate(middle+Math.PI/2);
-
-  if(type==="country"){
-   ctx.textAlign="center";
-   ctx.font="35px Arial";
-   ctx.fillText(nations[i].flag,0,-8);
-   ctx.fillStyle="white";
-   ctx.font="bold 18px Arial";
-   ctx.fillText(name,0,22);
-  }else{
-   const img=badgeCache[name];
-   if(img){
-    const image=logoImages[name];
-    if(image?.complete&&image.naturalWidth){
-     ctx.drawImage(image,-25,-29,50,50);
-    }else{
-     drawFallback(ctx,name);
-    }
-   }else{
-    drawFallback(ctx,name);
-   }
-   ctx.fillStyle="white";
-   ctx.font="bold 14px Arial";
-   ctx.textAlign="center";
-   ctx.fillText(name.length>18?name.slice(0,17)+"…":name,0,43);
-  }
-  ctx.restore();
- });
- ctx.restore();
- ctx.beginPath();
- ctx.arc(300,300,275,0,Math.PI*2);
- ctx.strokeStyle="#35e69a";
- ctx.lineWidth=8;
- ctx.stroke();
-}
-
-const logoImages={};
-
-function drawFallback(ctx,name){
- ctx.fillStyle="#0a2529";
- ctx.strokeStyle="#75e9b7";
- ctx.lineWidth=2;
- ctx.beginPath();
- ctx.moveTo(-23,-25);
- ctx.lineTo(23,-25);
- ctx.lineTo(20,12);
- ctx.lineTo(0,28);
- ctx.lineTo(-20,12);
- ctx.closePath();
- ctx.fill();
- ctx.stroke();
- ctx.fillStyle="white";
- ctx.font="bold 13px Arial";
- ctx.textAlign="center";
- ctx.textBaseline="middle";
- ctx.fillText(initials(name),0,0);
-}
-
-function prepareBadges(){
- if(!selectedCountry)return;
- selectedCountry.teams.forEach(async team=>{
-  const url=await getBadge(team);
-  if(!url)return;
-  const img=new Image();
-  img.crossOrigin="anonymous";
-  img.onload=()=>drawWheel("team");
-  img.src=url;
-  logoImages[team]=img;
- });
-}
-
-// Çarkın duracağı dilim ile ekrandaki sonucu eşleştirir.
-function spin(type,index,duration,callback){
- if(busy)return;
- busy=true;
- const items=type==="country"?nations:selectedCountry.teams;
- const slice=2*Math.PI/items.length;
- const start=angles[type];
- const desired=(-(index+0.5)*slice%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
- const current=((start%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
- const remaining=(desired-current+2*Math.PI)%(2*Math.PI);
- const end=start+remaining+(6+Math.floor(Math.random()*3))*2*Math.PI;
- const begin=performance.now();
-
- function frame(now){
-  const progress=Math.min(1,(now-begin)/duration);
-  const eased=1-Math.pow(1-progress,5);
-  angles[type]=start+(end-start)*eased;
-  drawWheel(type);
-
-  if(progress<1){
-   requestAnimationFrame(frame);
-  }else{
-   angles[type]=((end%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
-   drawWheel(type);
-   busy=false;
-   callback();
-  }
- }
- requestAnimationFrame(frame);
-}
-
-function spinCountry(){
- if(busy)return;
- const btn=document.getElementById("countryBtn");
- btn.disabled=true;
- document.getElementById("teamBtn").disabled=true;
- const index=Math.floor(Math.random()*nations.length);
-
- spin("country",index,5200,()=>{
-  selectedCountry=nations[index];
-  selectedTeam=null;
-  angles.team=0;
-  document.getElementById("countryResult").textContent=
-   selectedCountry.flag+" "+selectedCountry.name;
-  document.getElementById("teamResult").textContent="Takım bekleniyor";
-  drawWheel("team");
-  prepareBadges();
-  document.getElementById("teamBtn").disabled=false;
-  btn.disabled=false;
- });
-}
-
-function spinTeam(){
- if(busy||!selectedCountry)return;
- const btn=document.getElementById("teamBtn");
- btn.disabled=true;
- const index=Math.floor(Math.random()*selectedCountry.teams.length);
-
- spin("team",index,5600,()=>{
-  selectedTeam=selectedCountry.teams[index];
-  document.getElementById("teamResult").textContent="🏆 "+selectedTeam;
-  btn.disabled=false;
- });
-}
+const $=id=>document.getElementById(id);
 
 function save(){
- localStorage.setItem("fc27players",JSON.stringify(players));
- localStorage.setItem("fc27matches",JSON.stringify(matches));
- render();
+  localStorage.fc27players=JSON.stringify(players);
+  localStorage.fc27fixtures=JSON.stringify(fixtures);
 }
 
-function addPlayer(){
- const input=document.getElementById("playerInput");
- const name=input.value.trim();
- if(!name)return alert("Oyuncu adını gir.");
- if(players.some(p=>p.name.toLowerCase()===name.toLowerCase()))
-  return alert("Bu oyuncu zaten ekli.");
- players.push({id:Date.now()+Math.random(),name,team:"",country:""});
- input.value="";
- save();
+function norm(s){
+  return (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 
-function assignTeam(){
- const id=document.getElementById("assignPlayer").value;
- if(!id||!selectedTeam)return alert("Oyuncu ve takım seçmelisin.");
- const p=players.find(x=>String(x.id)===id);
- if(!p)return;
- if(players.some(x=>x.team===selectedTeam&&x.id!==p.id))
-  return alert("Bu takım başka oyuncuya verilmiş.");
- p.team=selectedTeam;
- p.country=selectedCountry.name;
- selectedTeam=null;
- document.getElementById("teamResult").textContent="Takım atandı!";
- save();
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
 }
 
-function createFixtures(){
- const list=players.filter(p=>p.team);
- if(list.length<2)return alert("En az iki takımlı oyuncu gerekli.");
- if(!confirm("Mevcut fikstürün yerine yeni fikstür oluşturulsun mu?"))return;
- matches=[];
- for(let i=0;i<list.length;i++)
-  for(let j=i+1;j<list.length;j++)
-   matches.push({id:Date.now()+Math.random(),a:list[i].id,b:list[j].id,sa:null,sb:null});
- save();
+async function loadClubs(){
+  $('catalogCount').textContent='FC 27 kulüp listesi indiriliyor…';
+
+  try{
+    const r=await fetch(SOURCE);
+    if(!r.ok) throw Error('Kaynak yanıt vermedi');
+
+    const md=await r.text();
+    const before=md.split(/##\s*Women's Clubs/i)[0];
+
+    let country='';
+    let league='';
+    let count=0;
+
+    for(const line of before.split(/\r?\n/)){
+      let m=line.match(/^###\s+(.+)/);
+      if(m){country=m[1].trim();continue}
+
+      m=line.match(/^####\s+(.+)/);
+      if(m){league=m[1].trim();continue}
+
+      m=line.match(/^\s*[*-]\s+(.+?)\s*$/);
+
+      if(m&&country&&league){
+        let name=m[1].replace(/\s+\([^)]*\)$/,'').trim();
+
+        if(name&&!/^Image:/i.test(name)&&!/^These clubs/i.test(name)){
+          clubs.push({
+            country,
+            league,
+            name,
+            id:country+'|'+league+'|'+name
+          });
+          count++;
+        }
+      }
+    }
+
+    if(count<100) throw Error('Kaynak formatı beklenenden farklı');
+
+    countries=[...new Set(clubs.map(c=>c.country))]
+      .sort((a,b)=>a.localeCompare(b));
+
+    drawWheel($('countryWheel'),countries);
+
+    $('catalogCount').textContent=count+' kulüp • '+countries.length+' ülke • erkek takımları';
+
+    $('countryFilter').innerHTML=
+      '<option value="">Tüm ülkeler</option>'+
+      countries.map(c=>`<option>${esc(c)}</option>`).join('');
+
+    $('countryResult').textContent='Ülke çarkı hazır';
+
+    renderCatalog();
+    renderPlayers();
+    updateAssign();
+
+  }catch(e){
+    $('catalogCount').textContent='Veri kaynağına erişilemedi';
+    $('countryResult').textContent='Veri yüklenemedi';
+
+    $('teamCatalog').innerHTML=
+      '<div class="notice">Kulüp kataloğu yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile. Kaynak: FIFPlay FC 27 kulüp listesi.</div>';
+
+    console.error(e);
+  }
 }
 
-function deletePlayer(id){
- if(!confirm("Oyuncuyu ve maçlarını silmek istiyor musun?"))return;
- players=players.filter(p=>p.id!==id);
- matches=matches.filter(m=>m.a!==id&&m.b!==id);
- save();
+function renderCatalog(){
+  let q=norm($('teamSearch').value);
+  let f=$('countryFilter').value;
+
+  let arr=clubs.filter(c=>
+    (!f||c.country===f)&&
+    (!q||norm(c.name+' '+c.league+' '+c.country).includes(q))
+  );
+
+  $('teamCatalog').innerHTML=arr.slice(0,60).map(c=>`
+    <div class="team ${used.has(c.id)?'selected':''}" data-id="${esc(c.id)}">
+      <img loading="lazy" data-logo="${esc(c.name)}" alt="">
+      <b>${esc(c.name)}</b>
+      <small>${esc(c.league)} · ${esc(c.country)}${used.has(c.id)?' · ATANDI':''}</small>
+    </div>
+  `).join('')||'<p class="muted">Sonuç bulunamadı.</p>';
+
+  $('teamCatalog').querySelectorAll('.team').forEach(el=>{
+    el.onclick=()=>chooseClub(clubs.find(c=>c.id===el.dataset.id));
+  });
+
+  loadVisibleLogos();
 }
 
-function saveScore(id){
- const m=matches.find(x=>x.id===id);
- const a=document.getElementById("a"+id).value;
- const b=document.getElementById("b"+id).value;
- if(a===""||b===""||!Number.isInteger(+a)||!Number.isInteger(+b)||+a<0||+b<0)
-  return alert("İki geçerli skor gir.");
- m.sa=Number(a);
- m.sb=Number(b);
- save();
+async function logoFor(name,img){
+  try{
+    const q=encodeURIComponent(name+' football club crest logo');
+
+    const u=`https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=100&format=json&origin=*`;
+
+    const d=await (await fetch(u)).json();
+    const p=Object.values(d.query?.pages||{})[0];
+    const url=p?.imageinfo?.[0]?.thumburl||p?.imageinfo?.[0]?.url;
+
+    if(url){
+      img.src=url;
+      img.onerror=()=>img.replaceWith(makeFallback(name));
+    }else{
+      img.replaceWith(makeFallback(name));
+    }
+  }catch{
+    img.replaceWith(makeFallback(name));
+  }
 }
 
-function render(){
- document.getElementById("countP").textContent=players.length;
- document.getElementById("countM").textContent=matches.length;
- document.getElementById("countD").textContent=matches.filter(m=>m.sa!==null&&m.sb!==null).length;
+function makeFallback(n){
+  let s=document.createElement('div');
 
- document.getElementById("countryCards").innerHTML=nations.map(n=>`
- <div class="country-card">
- <div class="flag">${n.flag}</div>
- <h3>${n.name}</h3>
- <div class="muted">${n.teams.length} takım</div>
- </div>`).join("");
+  s.style.cssText=
+    'width:55px;height:55px;border-radius:50%;background:#20384d;color:#b7ff35;display:grid;place-items:center;margin:0 auto 7px;font-weight:900;font-size:18px';
 
- const select=document.getElementById("assignPlayer");
- const old=select.value;
- select.innerHTML='<option value="">Oyuncu seç</option>';
- players.forEach(p=>{
-  const o=document.createElement("option");
-  o.value=p.id;
-  o.textContent=p.name+(p.team?" - "+p.team:"");
-  select.append(o);
- });
- if([...select.options].some(o=>o.value===old))select.value=old;
+  s.textContent=n.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 
- document.getElementById("playerList").innerHTML=players.map(p=>`
- <div class="player-card">
- <div class="crest">${p.team?initials(p.team):"FC27"}</div>
- <div style="flex:1">
- <b>${escapeHTML(p.name)}</b>
- <div class="muted">${escapeHTML(p.country||"Ülke seçilmedi")} · ${escapeHTML(p.team||"Takım seçilmedi")}</div>
- </div>
- <button class="secondary" onclick="deletePlayer(${p.id})">Sil</button>
- </div>`).join("")||'<p class="muted">Henüz oyuncu yok.</p>';
-
- renderMatches();
- renderTable();
+  return s;
 }
 
-function renderMatches(){
- const box=document.getElementById("matchList");
- box.innerHTML="";
- if(!matches.length){box.textContent="Henüz fikstür oluşturulmadı.";return;}
- matches.forEach(m=>{
-  const a=players.find(p=>p.id===m.a),b=players.find(p=>p.id===m.b);
-  if(!a||!b)return;
-  const div=document.createElement("div");
-  div.className="match-card";
-  div.style.display="block";
-  div.innerHTML=`
-   <div style="text-align:center;font-weight:bold;margin-bottom:10px">
-   ${escapeHTML(a.team)} (${escapeHTML(a.name)}) VS ${escapeHTML(b.team)} (${escapeHTML(b.name)})
-   </div>
-   <div class="score-row">
-   <input type="number" min="0" id="a${m.id}" placeholder="-" value="${m.sa??""}">
-   :
-   <input type="number" min="0" id="b${m.id}" placeholder="-" value="${m.sb??""}">
-   <button onclick="saveScore(${m.id})">SKORU KAYDET</button>
-   </div>`;
-  box.append(div);
- });
+function loadVisibleLogos(){
+  document.querySelectorAll('img[data-logo]').forEach(img=>{
+    if(img.dataset.done)return;
+    img.dataset.done='1';
+    logoFor(img.dataset.logo,img);
+  });
 }
 
-function renderTable(){
- const stats=players.filter(p=>p.team).map(p=>({
-  id:p.id,team:p.team,name:p.name,o:0,g:0,b:0,l:0,ag:0,yg:0,p:0
- }));
- matches.forEach(m=>{
-  if(m.sa===null||m.sb===null)return;
-  const a=stats.find(x=>x.id===m.a),b=stats.find(x=>x.id===m.b);
-  if(!a||!b)return;
-  a.o++;b.o++;
-  a.ag+=m.sa;a.yg+=m.sb;
-  b.ag+=m.sb;b.yg+=m.sa;
-  if(m.sa>m.sb){a.g++;b.l++;a.p+=3;}
-  else if(m.sa<m.sb){b.g++;a.l++;b.p+=3;}
-  else{a.b++;b.b++;a.p++;b.p++;}
- });
- stats.sort((a,b)=>b.p-a.p||(b.ag-b.yg)-(a.ag-a.yg)||b.ag-a.ag);
- document.getElementById("standings").innerHTML=stats.map((s,i)=>`
- <tr>
- <td>${i+1}. ${escapeHTML(s.team)}<br><small>${escapeHTML(s.name)}</small></td>
- <td>${s.o}</td><td>${s.g}</td><td>${s.b}</td><td>${s.l}</td>
- <td>${s.ag}</td><td>${s.yg}</td><td>${s.ag-s.yg}</td><td><b>${s.p}</b></td>
- </tr>`).join("")||'<tr><td colspan="9">Henüz takım yok.</td></tr>';
+function drawWheel(canvas,items){
+  const ctx=canvas.getContext('2d');
+  const n=Math.max(items.length,1);
+  const cx=300,cy=300,r=292;
+  const slice=Math.PI*2/n;
+
+  ctx.clearRect(0,0,600,600);
+
+  const colors=['#b7ff35','#193149','#e8f0f6','#284861','#83b9d4','#35516a'];
+
+  items.forEach((item,i)=>{
+    const start=-Math.PI/2+i*slice;
+    const end=start+slice;
+
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,end);
+    ctx.closePath();
+
+    ctx.fillStyle=colors[i%colors.length];
+    ctx.fill();
+    ctx.strokeStyle='#07111f';
+    ctx.lineWidth=3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(start+slice/2);
+
+    ctx.textAlign='right';
+    ctx.fillStyle=(i%colors.length===0||i%colors.length===2)?'#07111f':'#f4f8fc';
+
+    const label=(typeof item==='string'?item:item.name);
+
+    ctx.font='bold '+(n>28?'13':'16')+'px Arial';
+    ctx.fillText(label.length>20?label.slice(0,18)+'…':label,r-22,5);
+
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,52,0,Math.PI*2);
+  ctx.fillStyle='#07111f';
+  ctx.fill();
+  ctx.strokeStyle='#b7ff35';
+  ctx.lineWidth=7;
+  ctx.stroke();
+
+  ctx.fillStyle='#b7ff35';
+  ctx.font='bold 24px Arial';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('FC 27',cx,cy);
+
+  canvas.style.transform='rotate(0deg)';
 }
 
-function escapeHTML(v){
- return String(v).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function updateLeague(){
+  const arr=[...new Set(
+    clubs.filter(c=>c.country===selectedCountry).map(c=>c.league)
+  )];
+
+  $('leagueSelect').innerHTML=
+    arr.map(l=>`<option>${esc(l)}</option>`).join('')||
+    '<option>Lig yok</option>';
+
+  selectedLeague=arr[0]||'';
+  updateTeamWheel();
+
+  drawWheel(
+    $('teamWheel'),
+    clubs.filter(c=>
+      c.country===selectedCountry&&
+      c.league===selectedLeague&&
+      !used.has(c.id)
+    )
+  );
 }
 
-drawWheel("country");
-drawWheel("team");
-render();
+function updateTeamWheel(){
+  let arr=clubs.filter(c=>
+    c.country===selectedCountry&&
+    c.league===selectedLeague&&
+    !used.has(c.id)
+  );
+
+  let n=arr.length;
+
+  $('spinTeam').disabled=!n;
+  $('teamResult').textContent=n?
+    `${n} takım çarkta`:
+    'Bu ligde kullanılmamış takım kalmadı.';
+
+  drawWheel($('teamWheel'),arr);
+}
+
+function spin(items,wheel,callback){
+  if(!items.length)return;
+
+  const index=Math.floor(Math.random()*items.length);
+  const slice=360/items.length;
+
+  const target=360*6+(360-(index*slice+slice/2));
+
+  wheel.style.transition='none';
+  wheel.style.transform='rotate(0deg)';
+
+  void wheel.offsetWidth;
+
+  wheel.style.transition='transform 5s cubic-bezier(.12,.72,.08,1)';
+  wheel.style.transform=`rotate(${target}deg)`;
+
+  setTimeout(()=>callback(items[index]),5100);
+}
+
+$('spinCountry').onclick=()=>{
+  spin(countries,$('countryWheel'),c=>{
+    selectedCountry=c;
+    $('countryResult').textContent=c;
+
+    updateLeague();
+
+    $('countryFilter').value=c;
+    renderCatalog();
+  });
+};
+
+$('leagueSelect').onchange=e=>{
+  selectedLeague=e.target.value;
+  updateTeamWheel();
+};
+
+$('spinTeam').onclick=()=>{
+  const arr=clubs.filter(c=>
+    c.country===selectedCountry&&
+    c.league===selectedLeague&&
+    !used.has(c.id)
+  );
+
+  spin(arr,$('teamWheel'),c=>chooseClub(c));
+};
+
+function chooseClub(c){
+  if(!c)return;
+
+  picked=c;
+
+  $('teamResult').textContent=c.name;
+
+  $('pickedTeam').innerHTML=`
+    <div class="item">
+      <div>
+        <b>${esc(c.name)}</b>
+        <div class="muted">${esc(c.league)} · ${esc(c.country)}</div>
+      </div>
+      <span class="stat">⚽</span>
+    </div>
+  `;
+
+  updateAssign();
+}
+
+function updateAssign(){
+  $('assignPlayer').innerHTML=
+    players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('')||
+    '<option value="">Önce oyuncu ekle</option>';
+
+  $('assignBtn').disabled=
+    !picked||!players.length||used.has(picked?.id);
+}
+
+$('assignBtn').onclick=()=>{
+  if(!picked||!players.length)return;
+
+  let p=players[+$('assignPlayer').value];
+
+  if(p.teamId){
+    alert('Bu oyuncuya zaten takım atanmış.');
+    return;
+  }
+
+  if(used.has(picked.id)){
+    alert('Bu takım daha önce atanmış.');
+    return;
+  }
+
+  p.teamId=picked.id;
+  p.teamName=picked.name;
+  p.league=picked.league;
+  p.country=picked.country;
+
+  used.add(picked.id);
+  picked=null;
+
+  $('pickedTeam').textContent='Takım atandı.';
+
+  save();
+  renderPlayers();
+  renderCatalog();
+  updateAssign();
+  updateTeamWheel();
+  renderStandings();
+};
+
+function renderPlayers(){
+  $('playerList').innerHTML=players.map((p,i)=>`
+    <div class="item">
+      <div>
+        <b>${esc(p.name)}</b>
+        <div class="muted">${p.teamName?esc(p.teamName):'Takım atanmadı'}</div>
+      </div>
+      <button data-remove="${i}">Sil</button>
+    </div>
+  `).join('')||'<p class="muted">Henüz oyuncu eklenmedi.</p>';
+
+  $('playerList').querySelectorAll('[data-remove]').forEach(b=>{
+    b.onclick=()=>{
+      let p=players.splice(+b.dataset.remove,1)[0];
+
+      if(p.teamId)used.delete(p.teamId);
+
+      fixtures=fixtures.filter(f=>
+        f.home!==p.teamId&&f.away!==p.teamId
+      );
+
+      save();
+      renderPlayers();
+      renderCatalog();
+      updateAssign();
+      renderFixtures();
+      renderStandings();
+    };
+  });
+
+  updateAssign();
+}
+
+$('addPlayer').onclick=()=>{
+  let n=$('playerName').value.trim();
+
+  if(!n)return;
+
+  if(players.some(p=>norm(p.name)===norm(n))){
+    alert('Bu oyuncu zaten ekli.');
+    return;
+  }
+
+  players.push({name:n});
+
+  $('playerName').value='';
+
+  save();
+  renderPlayers();
+};
+
+function renderFixtures(){
+  $('fixtureList').innerHTML=fixtures.map((f,i)=>`
+    <div class="item">
+      <div>
+        <b>${esc(f.homeName)} — ${esc(f.awayName)}</b>
+        <div class="muted">Maç ${i+1}</div>
+      </div>
+      <div class="row">
+        <input type="number" min="0" placeholder="0" value="${f.hg??''}" data-score="${i}-h" style="width:60px;flex:0 0 60px">
+        <span>:</span>
+        <input type="number" min="0" placeholder="0" value="${f.ag??''}" data-score="${i}-a" style="width:60px;flex:0 0 60px">
+        <button data-save="${i}">Kaydet</button>
+      </div>
+    </div>
+  `).join('')||'<p class="muted">Önce oyunculara takım ata, sonra fikstür oluştur.</p>';
+
+  $('fixtureList').querySelectorAll('[data-save]').forEach(b=>{
+    b.onclick=()=>{
+      let i=+b.dataset.save;
+
+      let h=document.querySelector(`[data-score="${i}-h"]`).value;
+      let a=document.querySelector(`[data-score="${i}-a"]`).value;
+
+      if(h===''||a===''){
+        alert('İki skor da girilmeli.');
+        return;
+      }
+
+      fixtures[i].hg=+h;
+      fixtures[i].ag=+a;
+
+      save();
+      renderStandings();
+    };
+  });
+}
+
+$('makeFixtures').onclick=()=>{
+  let t=players.filter(p=>p.teamId);
+
+  if(t.length<2){
+    alert('Fikstür için en az 2 oyuncuya takım ata.');
+    return;
+  }
+
+  fixtures=[];
+
+  for(let i=0;i<t.length;i++){
+    for(let j=i+1;j<t.length;j++){
+      fixtures.push({
+        home:t[i].teamId,
+        away:t[j].teamId,
+        homeName:t[i].teamName,
+        awayName:t[j].teamName,
+        hg:null,
+        ag:null
+      });
+    }
+  }
+
+  save();
+  renderFixtures();
+  renderStandings();
+};
+
+function renderStandings(){
+  let t=players.filter(p=>p.teamId).map(p=>({
+    id:p.teamId,
+    name:p.teamName,
+    o:0,g:0,b:0,m:0,ag:0,yg:0,p:0
+  }));
+
+  let map=Object.fromEntries(t.map(x=>[x.id,x]));
+
+  fixtures.forEach(f=>{
+    if(f.hg==null||f.ag==null)return;
+
+    let h=map[f.home];
+    let a=map[f.away];
+
+    if(!h||!a)return;
+
+    h.o++;
+    a.o++;
+
+    h.ag+=f.hg;
+    h.yg+=f.ag;
+
+    a.ag+=f.ag;
+    a.yg+=f.hg;
+
+    if(f.hg>f.ag){
+      h.g++;
+      h.p+=3;
+      a.m++;
+    }else if(f.hg<f.ag){
+      a.g++;
+      a.p+=3;
+      h.m++;
+    }else{
+      h.b++;
+      a.b++;
+      h.p++;
+      a.p++;
+    }
+  });
+
+  t.sort((a,b)=>
+    b.p-a.p||
+    (b.ag-b.yg)-(a.ag-a.yg)||
+    b.ag-a.ag
+  );
+
+  $('standings').innerHTML=t.map((x,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><b>${esc(x.name)}</b></td>
+      <td>${x.o}</td>
+      <td>${x.g}</td>
+      <td>${x.b}</td>
+      <td>${x.m}</td>
+      <td>${x.ag}</td>
+      <td>${x.yg}</td>
+      <td>${x.ag-x.yg}</td>
+      <td><b>${x.p}</b></td>
+    </tr>
+  `).join('')||'<tr><td colspan="10">Henüz takım yok.</td></tr>';
+}
+
+function showTab(id){
+  document.querySelectorAll('main>section[id]').forEach(s=>{
+    s.hidden=s.id!==id;
+  });
+
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===id);
+  });
+
+  if(id==='players')renderPlayers();
+  if(id==='fixtures')renderFixtures();
+  if(id==='table')renderStandings();
+}
+
+document.querySelectorAll('.tab').forEach(b=>{
+  b.onclick=()=>showTab(b.dataset.tab);
+});
+
+$('teamSearch').oninput=renderCatalog;
+$('countryFilter').onchange=renderCatalog;
+
+for(const p of players){
+  if(p.teamId)used.add(p.teamId);
+}
+
+renderPlayers();
+renderFixtures();
+renderStandings();
+loadClubs();
 </script>
 </body>
 </html>
