@@ -141,14 +141,36 @@ textarea{width:100%;min-height:84px;resize:vertical}
 }
 .flag{width:28px;height:18px;object-fit:cover;border-radius:3px}
 
+/* VS Sahnesi + Maç Skoru & Puan Tablosuna Otomatik Yönlendirme */
+.matchup-box{
+  background:#081a12;border:1px solid rgba(185,242,39,.35);border-radius:16px;
+  padding:14px 16px;margin-bottom:14px;
+}
 .matchup-bar{
   display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
-  background:#081a12;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px;
 }
-.matchup-slot{background:#0d271b;border:1px solid rgba(185,242,39,.22);border-radius:12px;padding:9px 12px;text-align:center}
+.matchup-slot{
+  background:#0d271b;border:1px solid rgba(185,242,39,.22);border-radius:12px;
+  padding:10px 14px;text-align:center;
+}
 .matchup-slot small{display:block;color:var(--muted);font-size:11px}
-.matchup-slot b{font-size:15px;color:var(--accent)}
-.vs-pill{padding:6px 12px;border-radius:999px;background:rgba(234,179,8,.16);border:1px solid rgba(234,179,8,.45);color:var(--gold);font-weight:900}
+.matchup-slot b{display:block;font-size:16px;color:var(--accent);margin-top:2px}
+.matchup-team{
+  margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#e2f3ea;font-weight:700;
+}
+.vs-pill{
+  padding:8px 14px;border-radius:999px;background:rgba(234,179,8,.16);
+  border:1px solid rgba(234,179,8,.45);color:var(--gold);font-weight:900;letter-spacing:.6px;
+}
+.match-score-strip{
+  margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.live-score-input{
+  width:68px!important;flex:0 0 68px!important;text-align:center;font-weight:900;font-size:16px;
+  border-color:rgba(185,242,39,.45);
+}
 
 .split{display:grid;grid-template-columns:1.35fr .65fr;gap:18px}
 .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:10px;max-height:460px;overflow:auto;margin-top:12px}
@@ -211,7 +233,7 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
     <div class="topbar">
       <div>
         <h1 id="pageTitle">Çark Merkezi</h1>
-        <div class="sub" id="pageSub">Büyük 3'lü çark sahnesi • Farklı görsel stiller • Eşleşmede tekrar yok.</div>
+        <div class="sub" id="pageSub">Büyük 3'lü çark sahnesi • VS altında takım &amp; skor • Otomatik puan tablosu.</div>
       </div>
       <div class="row">
         <span class="badge" id="logoBadge">Logolar kontrol ediliyor</span>
@@ -237,10 +259,32 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
             </div>
           </div>
 
-          <div class="matchup-bar">
-            <div class="matchup-slot"><small>1. Oyuncu (Ev Sahibi)</small><b id="homeSlot">—</b></div>
-            <div class="vs-pill">VS</div>
-            <div class="matchup-slot"><small>2. Oyuncu (Rakip • Farklı)</small><b id="awaySlot">—</b></div>
+          <div class="matchup-box">
+            <div class="matchup-bar">
+              <div class="matchup-slot">
+                <small>1. Oyuncu (Ev Sahibi)</small>
+                <b id="homeSlot">—</b>
+                <div class="matchup-team" id="homeTeamSlot"><span class="muted">Takım bekleniyor</span></div>
+              </div>
+              <div class="vs-pill">VS</div>
+              <div class="matchup-slot">
+                <small>2. Oyuncu (Rakip • Farklı)</small>
+                <b id="awaySlot">—</b>
+                <div class="matchup-team" id="awayTeamSlot"><span class="muted">Takım bekleniyor</span></div>
+              </div>
+            </div>
+
+            <div class="match-score-strip">
+              <div class="row">
+                <span class="badge">MAÇ SKORU</span>
+                <input type="number" min="0" id="liveHomeScore" class="live-score-input" placeholder="0">
+                <b>:</b>
+                <input type="number" min="0" id="liveAwayScore" class="live-score-input" placeholder="0">
+              </div>
+              <div class="row">
+                <button id="saveMatchAndGoTableBtn" class="primary" disabled>Skoru Kaydet &amp; Puan Tablosuna Git</button>
+              </div>
+            </div>
           </div>
 
           <div class="wheels-grid">
@@ -441,25 +485,19 @@ function drawWheel(canvas,items,mode='team'){
     const s=-Math.PI/2+i*slice,e=s+slice;
     ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,s,e);ctx.closePath();
     ctx.fillStyle=st.pal[i%st.pal.length];ctx.fill();ctx.strokeStyle=st.ring;ctx.lineWidth=3;ctx.stroke();
-
-    // İç halka süsü
     ctx.beginPath();ctx.arc(cx,cy,r*0.74,s,e);ctx.strokeStyle=st.rim;ctx.lineWidth=1.5;ctx.stroke();
-
     ctx.save();ctx.translate(cx,cy);ctx.rotate(s+slice/2);
     const label=typeof it==='string'?it:it.name;
     ctx.fillStyle=(mode==='country'&&i%4===0)?'#071710':'#f8fafc';
     ctx.textAlign='right';ctx.font='bold '+(n>16?'13':'16')+'px "Segoe UI",Arial';
     if(mode==='country'&&flagImgs[label]){
-      ctx.drawImage(flagImgs[label],r-54,-13,36,24);
-      ctx.fillText(label.slice(0,11),r-64,5);
+      ctx.drawImage(flagImgs[label],r-54,-13,36,24);ctx.fillText(label.slice(0,11),r-64,5);
     }else if(mode==='player'){
       const ini=(label[0]||'?').toUpperCase();
       ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.arc(r-36,0,15,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(ini,r-36,5);
       ctx.textAlign='right';ctx.fillText(label.slice(0,14),r-58,5);
-    }else{
-      ctx.fillText(label.slice(0,18),r-20,5);
-    }
+    }else{ctx.fillText(label.slice(0,18),r-20,5);}
     ctx.restore();
   });
   ctx.beginPath();ctx.arc(cx,cy,56,0,Math.PI*2);ctx.fillStyle='#071710';ctx.fill();
@@ -469,39 +507,40 @@ function spinWheel(canvas,items,mode,ringId,ptrId,cb){
   if(!items?.length)return Promise.resolve(null);
   const n=items.length,sliceDeg=360/n,idx=Math.floor(Math.random()*n);
   const targetAngle=360*7+(360-(idx*sliceDeg+sliceDeg/2));
-  const startAngle=angles[mode]||0, delta=targetAngle-(startAngle%360);
-  const finalAngle=startAngle+delta;
-  const dur=4200, t0=performance.now();
-  const ring=$(ringId), ptr=$(ptrId);
+  const startAngle=angles[mode]||0, delta=targetAngle-(startAngle%360), finalAngle=startAngle+delta;
+  const dur=4200, t0=performance.now(), ring=$(ringId), ptr=$(ptrId);
   ring?.classList.remove('landed'); ring?.classList.add('spinning');
   let lastTick=-1;
-
   return new Promise(res=>{
     function step(now){
-      const p=Math.min(1,(now-t0)/dur);
-      const ease=1-Math.pow(1-p,3.4);
+      const p=Math.min(1,(now-t0)/dur), ease=1-Math.pow(1-p,3.4);
       const cur=startAngle+(finalAngle-startAngle)*ease;
       canvas.style.transform=`rotate(${cur}deg)`;
       const tick=Math.floor(cur/sliceDeg);
-      if(tick!==lastTick && ptr){
-        lastTick=tick; ptr.classList.add('tick');
-        setTimeout(()=>ptr.classList.remove('tick'),65);
-      }
-      if(p<1){requestAnimationFrame(step);}
-      else{
-        angles[mode]=finalAngle;
-        ring?.classList.remove('spinning'); ring?.classList.add('landed');
-        setTimeout(()=>ring?.classList.remove('landed'),900);
-        cb(items[idx],idx);
-        res(items[idx]);
-      }
+      if(tick!==lastTick&&ptr){lastTick=tick;ptr.classList.add('tick');setTimeout(()=>ptr.classList.remove('tick'),65);}
+      if(p<1)requestAnimationFrame(step);
+      else{angles[mode]=finalAngle;ring?.classList.remove('spinning');ring?.classList.add('landed');setTimeout(()=>ring?.classList.remove('landed'),900);cb(items[idx],idx);res(items[idx]);}
     }
     requestAnimationFrame(step);
   });
 }
 
 function eligibleTeams(c,l,p){const f=norm(lastOf(p)),pool=CLUBS.filter(x=>x.country===c&&x.league===l),alt=f?pool.filter(x=>norm(x.name)!==f):pool;return alt.length?alt:pool;}
-function syncMatchupBar(){$('homeSlot').textContent=homePlayer?homePlayer.name:'—';$('awaySlot').textContent=awayPlayer?awayPlayer.name:'—';$('addMatchBtn').disabled=!(homePlayer&&awayPlayer&&homePlayer.id!==awayPlayer.id);}
+
+function syncMatchupBar(){
+  const hp=homePlayer?state.players.find(x=>x.id===homePlayer.id)||homePlayer:null;
+  const ap=awayPlayer?state.players.find(x=>x.id===awayPlayer.id)||awayPlayer:null;
+  $('homeSlot').textContent=hp?hp.name:'—';
+  $('awaySlot').textContent=ap?ap.name:'—';
+  const hTeam=hp?.currentTeam||'';
+  const aTeam=ap?.currentTeam||'';
+  $('homeTeamSlot').innerHTML=hTeam?`${logoHtml(hTeam,'logo-xs')}<span>${esc(hTeam)}</span>`:'<span class="muted">Takım bekleniyor</span>';
+  $('awayTeamSlot').innerHTML=aTeam?`${logoHtml(aTeam,'logo-xs')}<span>${esc(aTeam)}</span>`:'<span class="muted">Takım bekleniyor</span>';
+  const ready=!!(hp&&ap&&hp.id!==ap.id);
+  $('addMatchBtn').disabled=!ready;
+  $('saveMatchAndGoTableBtn').disabled=!ready;
+  hydrateLogos();
+}
 
 function setCountry(c){
   selCountry=c;const f=flagUrl(c);
@@ -511,7 +550,7 @@ function setCountry(c){
   const arr=eligibleTeams(c,selLeague,state.players[pickedPlayer]);
   drawWheel($('teamWheel'),arr,'team');$('teamOut').textContent=`${arr.length} takım hazır`;
 }
-function setTeam(c){pickedClub=c;$('teamCap').innerHTML=logoHtml(c.name,'logo-xs');$('teamOut').innerHTML=`${logoHtml(c.name,'logo-xs')}${esc(c.name)}`;renderPickedBox();renderCatalog();}
+function setTeam(c){pickedClub=c;$('teamCap').innerHTML=logoHtml(c.name,'logo-xs');$('teamOut').innerHTML=`${logoHtml(c.name,'logo-xs')}${esc(c.name)}`;renderPickedBox();renderCatalog();syncMatchupBar();}
 function setPlayer(p,i){pickedPlayer=i;if(!p)return;$('playerOut').textContent=p.name;const idx=state.players.findIndex(x=>x.id===p.id);if(idx>=0)$('assignSelect').value=String(idx);renderPickedBox();}
 
 function renderPickedBox(){
@@ -555,7 +594,7 @@ function renderStandings(){
 function updateKPIs(){$('kPlayers').textContent=state.players.length;$('kTeams').textContent=state.players.filter(p=>p.currentTeam).length;$('kMatches').textContent=state.fixtures.filter(f=>f.hg!=null&&f.ag!=null).length;}
 
 const META={
-  wheel:['Çark Merkezi','Büyük 3\'lü çark sahnesi • Farklı görsel stiller • Eşleşmede tekrar yok.'],
+  wheel:['Çark Merkezi','Büyük 3\'lü çark sahnesi • VS altında takım & skor • Otomatik puan tablosu.'],
   clubs:['Kulüpler','8 ligdeki 151 takımı incele ve kuraya hazırla.'],
   players:['Oyuncular','Oyuncu ekle, çıkar ve turnuva notlarını kaydet.'],
   fixtures:['Fikstür & Skor','İsim bazlı fikstür oluştur ve maç skorlarını gir.'],
@@ -581,11 +620,30 @@ $('spinMatchBtn').onclick=async()=>{
   const p2=await spinWheel($('playerWheel'),pool2,'player','ringPlayer','ptrPlayer',(pl)=>{awayPlayer=pl;$('playerOut').textContent=`${p1.name} vs ${pl.name}`;});
   awayPlayer=p2;drawWheel($('playerWheel'),state.players,'player');syncMatchupBar();busy=false;
 };
+
 $('addMatchBtn').onclick=()=>{
   if(!homePlayer||!awayPlayer||homePlayer.id===awayPlayer.id)return;
-  state.fixtures.push({round:1,homeId:homePlayer.id,awayId:awayPlayer.id,homeName:homePlayer.name,awayName:awayPlayer.name,homeTeam:homePlayer.currentTeam||'',awayTeam:awayPlayer.currentTeam||'',hg:null,ag:null});
+  const hp=state.players.find(x=>x.id===homePlayer.id)||homePlayer;
+  const ap=state.players.find(x=>x.id===awayPlayer.id)||awayPlayer;
+  state.fixtures.push({round:1,homeId:hp.id,awayId:ap.id,homeName:hp.name,awayName:ap.name,homeTeam:hp.currentTeam||'',awayTeam:ap.currentTeam||'',hg:null,ag:null});
   save();renderFixtures();renderStandings();openPage('fixtures');
 };
+
+$('saveMatchAndGoTableBtn').onclick=()=>{
+  if(!homePlayer||!awayPlayer||homePlayer.id===awayPlayer.id)return;
+  const hVal=$('liveHomeScore').value, aVal=$('liveAwayScore').value;
+  if(hVal===''||aVal==='')return;
+  const hp=state.players.find(x=>x.id===homePlayer.id)||homePlayer;
+  const ap=state.players.find(x=>x.id===awayPlayer.id)||awayPlayer;
+  const hg=+hVal, ag=+aVal;
+  const existingIdx=state.fixtures.findIndex(f=>f.homeId===hp.id&&f.awayId===ap.id&&(f.hg==null||f.ag==null));
+  const matchObj={round:1,homeId:hp.id,awayId:ap.id,homeName:hp.name,awayName:ap.name,homeTeam:hp.currentTeam||'',awayTeam:ap.currentTeam||'',hg,ag};
+  if(existingIdx>=0)state.fixtures[existingIdx]=matchObj;
+  else state.fixtures.push(matchObj);
+  $('liveHomeScore').value='';$('liveAwayScore').value='';
+  save();renderFixtures();renderStandings();openPage('table');
+};
+
 $('spinAllBtn').onclick=async()=>{
   if(busy||!state.players.length)return;busy=true;
   const pl=await spinWheel($('playerWheel'),state.players,'player','ringPlayer','ptrPlayer',setPlayer);
@@ -594,7 +652,7 @@ $('spinAllBtn').onclick=async()=>{
   if(c&&pl){const ls=Object.keys(LEAGUE_DATA[c]||{}),l=ls.find(x=>eligibleTeams(c,x,pl).some(t=>norm(t.name)!==norm(lastOf(pl))))||ls[0];selLeague=l;$('leagueSelect').value=l;$('leagueTag').textContent=l;const arr=eligibleTeams(c,l,pl);drawWheel($('teamWheel'),arr,'team');await spinWheel($('teamWheel'),arr,'team','ringTeam','ptrTeam',setTeam);}
   busy=false;
 };
-$('assignBtn').onclick=()=>{const idx=+($('assignSelect').value||0),p=state.players[idx];if(!pickedClub||!p||(lastOf(p)&&norm(pickedClub.name)===norm(lastOf(p))))return;p.currentTeam=pickedClub.name;p.lastTeam=pickedClub.name;state.history.unshift({player:p.name,team:pickedClub.name,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});save();renderPlayers();renderHistory();renderStandings();renderPickedBox();};
+$('assignBtn').onclick=()=>{const idx=+($('assignSelect').value||0),p=state.players[idx];if(!pickedClub||!p||(lastOf(p)&&norm(pickedClub.name)===norm(lastOf(p))))return;p.currentTeam=pickedClub.name;p.lastTeam=pickedClub.name;state.history.unshift({player:p.name,team:pickedClub.name,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});save();renderPlayers();renderHistory();renderStandings();renderPickedBox();syncMatchupBar();};
 $('rescanBtn').onclick=()=>{localStorage.removeItem(LOGO_CACHE);logoCache={};hydrateLogos(true);};
 $('addPlayerBtn').onclick=()=>{const n=$('playerInput').value.trim();if(!n)return;state.players.push({id:String(Date.now()),name:n,currentTeam:'',lastTeam:''});$('playerInput').value='';save();renderPlayers();};
 $('notesInput').oninput=e=>{state.notes=e.target.value;save();};
@@ -606,9 +664,9 @@ $('makeFixturesBtn').onclick=()=>{
   state.fixtures=all;save();renderFixtures();renderStandings();
 };
 $('exportBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='fc27-studio.json';a.click();};
-$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;state=JSON.parse(await f.text());save();renderPlayers();renderHistory();renderFixtures();renderStandings();};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;state=JSON.parse(await f.text());save();renderPlayers();renderHistory();renderFixtures();renderStandings();syncMatchupBar();};
 $('resetBtn').onclick=()=>{if(!confirm('Tüm veriler sıfırlansın mı?'))return;localStorage.removeItem(STORAGE);location.reload();};
-$('searchInput').oninput=renderCatalog;$('countryFilter').onchange=renderCatalog;$('assignSelect').onchange=renderPickedBox;
+$('searchInput').oninput=renderCatalog;$('countryFilter').onchange=renderCatalog;$('assignSelect').onchange=()=>{renderPickedBox();syncMatchupBar();};
 
 $('countryFilter').innerHTML='<option value="">Tüm Ülkeler</option>'+countries.map(c=>`<option>${esc(c)}</option>`).join('');
 countries.forEach(c=>{const u=flagUrl(c);if(!u)return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{flagImgs[c]=im;drawWheel($('countryWheel'),countries,'country');};im.src=u;});
