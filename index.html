@@ -13,17 +13,23 @@
 body{
   margin:0;color:var(--text);font:15px/1.5 "Segoe UI",Inter,system-ui,Arial;
   min-height:100vh;overflow-x:hidden;
-  background:linear-gradient(180deg,rgba(255,90,31,.12),transparent 260px),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 18px),var(--bg);
+  background:
+    radial-gradient(circle at 20% 0%,rgba(255,90,31,.2),transparent 42%),
+    radial-gradient(circle at 85% 15%,rgba(0,229,168,.13),transparent 38%),
+    repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 18px),
+    var(--bg);
 }
-.topbar{position:sticky;top:0;z-index:30;background:rgba(11,13,18,.92);backdrop-filter:blur(12px);border-bottom:2px solid var(--accent);padding:14px max(16px,calc((100vw - 1280px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.8px;font-size:22px}
-.logo-tag{background:var(--accent);color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:900}
+.topbar{position:sticky;top:0;z-index:30;background:rgba(11,13,18,.92);backdrop-filter:blur(12px);border-bottom:2px solid var(--accent);padding:13px max(16px,calc((100vw - 1280px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.8px;font-size:21px}
+.live-dot{width:9px;height:9px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 12px var(--accent-2);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.25)}}
+.logo-tag{background:var(--accent);color:#fff;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:900}
 .ticker{background:var(--surface-2);border-bottom:1px solid var(--line);padding:8px max(16px,calc((100vw - 1280px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
 .pill{padding:3px 10px;border-radius:999px;background:rgba(0,229,168,.14);color:var(--accent-2);border:1px solid rgba(0,229,168,.35);font-weight:700}
 main{max-width:1280px;margin:auto;padding:20px 16px 70px}
 .nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 button,select,input{font:inherit}
-button{background:var(--surface-2);color:var(--text);border:1px solid var(--line);padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;transition:.15s}
+button{background:var(--surface-2);color:var(--text);border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;transition:.15s}
 button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
 button:disabled{opacity:.4;cursor:not-allowed}
 .btn-go{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -34,22 +40,24 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:0 12px 32px rgba(0,0,0,.35)}
 .c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px}
-.card-head h2{margin:0;font-size:16px;text-transform:uppercase;letter-spacing:.6px}
+.card-head h2{margin:0;font-size:15px;text-transform:uppercase;letter-spacing:.6px}
 .num{color:var(--gold);font-weight:900;margin-right:6px}
 .wheel-box{position:relative;display:grid;place-items:center;padding:8px 0 12px}
 .arrow{width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid var(--gold);position:relative;z-index:5;margin-bottom:-14px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))}
-.ring{position:relative;width:min(78vw,296px);aspect-ratio:1;border-radius:50%;padding:8px;background:linear-gradient(145deg,var(--gold),var(--accent),var(--accent-2))}
+.ring{position:relative;width:min(78vw,296px);aspect-ratio:1;border-radius:50%;padding:8px;background:linear-gradient(145deg,var(--gold),var(--accent),var(--accent-2));transition:box-shadow .35s}
+.ring.win{box-shadow:0 0 0 4px var(--accent-2),0 0 38px rgba(0,229,168,.55)}
 .wheel{width:100%;height:100%;border-radius:50%;display:block;transition:transform 4.4s cubic-bezier(.14,.82,.12,1);background:var(--bg)}
-.center-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--gold);pointer-events:none}
+.center-cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);display:grid;place-items:center;font-weight:900;font-size:13px;color:var(--gold);pointer-events:none;overflow:hidden}
 .readout{margin:8px 0 10px;padding:9px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--accent-2);text-align:center}
 .flag{width:28px;height:18px;object-fit:cover;border-radius:3px}
-.crest{width:50px;height:50px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:10px}
+.crest{width:54px;height:54px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:10px;background:rgba(255,255,255,.03);padding:3px}
 .crest-xs{width:24px;height:24px;object-fit:contain;vertical-align:middle;margin-right:4px;border-radius:5px}
 input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 input{flex:1}select{width:100%}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}
-.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px;max-height:360px;overflow:auto;margin-top:12px}
-.club{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px;max-height:380px;overflow:auto;margin-top:12px}
+.club{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+.club:hover{border-color:var(--gold)}
 .club.active{border-color:var(--accent-2);box-shadow:0 0 0 1px var(--accent-2)}
 .club b{display:block;font-size:13px}.club small{color:var(--muted);font-size:11px}
 .list{display:grid;gap:8px;margin-top:10px}
@@ -64,15 +72,16 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
 <body>
 
 <div class="topbar">
-  <div class="logo">FC 27 <span class="logo-tag">BROADCAST</span> KURA</div>
+  <div class="logo"><span class="live-dot"></span>FC 27 <span class="logo-tag">LIVE</span> KURA</div>
   <div class="row">
     <button id="spinAll" class="btn-go">3 ÇARKI ÇEVİR</button>
+    <button id="rescanLogos">Logoları Yeniden Tara</button>
     <button id="resetBtn" class="btn-red">Sıfırla</button>
   </div>
 </div>
 
 <div class="ticker">
-  <div id="matchTicker" class="row"><span class="muted">Kura bekleniyor…</span></div>
+  <div id="matchTicker" class="row"><span class="muted">Canlı kura şeridi hazır • Son seçimler burada akar</span></div>
   <span class="pill" id="statsPill">0 Oyuncu • 0 Maç</span>
 </div>
 
@@ -87,7 +96,7 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
   <section id="draw" class="layout">
     <div class="card c4">
       <div class="card-head"><h2><span class="num">01</span>Ülke Çarkı</h2><span class="muted">Bayraklı</span></div>
-      <div class="wheel-box"><div class="arrow"></div><div class="ring"><canvas id="countryWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap">ÜLKE</div></div></div>
+      <div class="wheel-box"><div class="arrow"></div><div class="ring" id="countryRing"><canvas id="countryWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap">ÜLKE</div></div></div>
       <div id="countryOut" class="readout">Yükleniyor…</div>
       <button id="spinCountry" class="btn-go" style="width:100%">Ülke Çevir</button>
     </div>
@@ -95,14 +104,14 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
     <div class="card c4">
       <div class="card-head"><h2><span class="num">02</span>Takım Çarkı</h2><span class="muted">Lig</span></div>
       <select id="leagueSelect" style="margin-bottom:8px"><option>Önce ülke seç</option></select>
-      <div class="wheel-box"><div class="arrow"></div><div class="ring"><canvas id="teamWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap" id="teamCap">FC 27</div></div></div>
+      <div class="wheel-box"><div class="arrow"></div><div class="ring" id="teamRing"><canvas id="teamWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap" id="teamCap">FC 27</div></div></div>
       <div id="teamOut" class="readout">Lig seç</div>
       <button id="spinTeam" class="btn-go" style="width:100%" disabled>Takım Çevir</button>
     </div>
 
     <div class="card c4">
       <div class="card-head"><h2><span class="num">03</span>Oyuncu Çarkı</h2><span class="muted">Kime?</span></div>
-      <div class="wheel-box"><div class="arrow"></div><div class="ring"><canvas id="playerWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap">KİM</div></div></div>
+      <div class="wheel-box"><div class="arrow"></div><div class="ring" id="playerRing"><canvas id="playerWheel" width="600" height="600" class="wheel"></canvas><div class="center-cap">KİM</div></div></div>
       <div id="playerOut" class="readout">Oyuncu seçilmedi</div>
       <button id="spinPlayer" class="btn-mint" style="width:100%">Oyuncu Çevir</button>
     </div>
@@ -146,8 +155,8 @@ th{color:var(--gold);font-size:11px;text-transform:uppercase}
 
 <script>
 const SOURCE = 'https://r.jina.ai/http://www.fifplay.com/fc-27-clubs/';
-const STORAGE = 'fc27_broadcast_v2';
-const LOGO_CACHE = 'fc27_logos_v3';
+const STORAGE = 'fc27_broadcast_v3';
+const LOGO_CACHE = 'fc27_logos_v4';
 const ISO = {
   'Turkey':'tr','Türkiye':'tr','England':'gb-eng','Scotland':'gb-sct','Wales':'gb-wls','Ireland':'ie',
   'Spain':'es','Germany':'de','Italy':'it','France':'fr','Portugal':'pt','Netherlands':'nl','Belgium':'be',
@@ -185,22 +194,10 @@ function svgCrest(name){
   let h = 2166136261;
   for(const ch of name){ h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
   h >>>= 0;
-  const pals = [
-    ['#d90429','#edf2f4','#ffd166'],
-    ['#005f73','#e9d8a6','#ee9b00'],
-    ['#1b4332','#d8f3dc','#ffd166'],
-    ['#3a0ca3','#f72585','#4cc9f0'],
-    ['#b5179e','#7209b7','#f8f9fa'],
-    ['#1d3557','#a8dadc','#e63946']
-  ];
-  const [primary, secondary, trim] = pals[h % pals.length];
+  const pals = [['#d90429','#ffd166'],['#005f73','#ee9b00'],['#1b4332','#d8f3dc'],['#3a0ca3','#4cc9f0'],['#b5179e','#f8f9fa']];
+  const [a,b] = pals[h % pals.length];
   const code = name.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ\s]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || 'FC';
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${primary}"/><stop offset="100%" stop-color="${secondary}"/></linearGradient></defs>
-    <path d="M48 6 L85 20 L77 62 C73 79 60 88 48 92 C36 88 23 79 19 62 L11 20 Z" fill="url(#g)" stroke="${trim}" stroke-width="4"/>
-    <rect x="42" y="14" width="12" height="68" fill="${trim}" opacity=".28"/>
-    <text x="48" y="58" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="27" fill="#ffffff" stroke="#0b0d12" stroke-width="1.5">${code}</text>
-  </svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><path d="M48 6 L85 20 L77 62 C73 79 60 88 48 92 C36 88 23 79 19 62 L11 20 Z" fill="${a}" stroke="${b}" stroke-width="4"/><text x="48" y="58" text-anchor="middle" font-family="Arial" font-weight="900" font-size="27" fill="#fff">${code}</text></svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
@@ -210,38 +207,62 @@ function crestImg(name, cls='crest'){
   return `<img class="${cls}" data-name="${esc(name)}" src="${src}" alt="${esc(name)}">`;
 }
 
-function cleanTeamQuery(name){
+function cleanQuery(name){
   return norm(name)
     .replace(/\b(fc|cf|afc|sc|sk|fk|cd|ud|ac|as|ssc|bv|rb|vfb|vfl|1\.)\b/g,' ')
     .replace(/paris sg/g,'paris saint germain')
     .replace(/bayern munchen/g,'bayern munich')
-    .replace(/atletico madrid/g,'atletico madrid')
     .replace(/\s+/g,' ').trim();
 }
 
-async function hydrateLogos(){
-  const imgs = [...document.querySelectorAll('img[data-name]')].filter(i => !i.dataset.init);
-  const batch = imgs.slice(0, 12);
-  for(const img of batch){
+async function fetchRealBadge(name){
+  const q = encodeURIComponent(cleanQuery(name) || name);
+  // 1) TheSportsDB
+  try{
+    const r = await fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${q}`);
+    const js = await r.json();
+    const badge = (js.teams||[]).find(t=>t.strSport==='Soccer'&&t.strBadge)?.strBadge;
+    if(badge) return badge.startsWith('http') ? `${badge}/tiny` : badge;
+  }catch{}
+  // 2) Wikimedia Commons
+  try{
+    const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(name+' football club crest logo')}&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=120&format=json&origin=*`;
+    const d = await (await fetch(u)).json();
+    const p = Object.values(d.query?.pages||{})[0];
+    const url = p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url;
+    if(url && !/\.svg(\?|$)/i.test(url)) return url;
+  }catch{}
+  return '';
+}
+
+async function hydrateLogos(force=false){
+  const imgs = [...document.querySelectorAll('img[data-name]')].filter(i => force || !i.dataset.init);
+  const queue = imgs.slice(0, 16);
+  await Promise.all(queue.map(async img => {
     img.dataset.init = '1';
     const name = img.dataset.name;
     img.onerror = () => { img.onerror = null; img.src = svgCrest(name); };
-    if(logoCache[name] !== undefined) continue;
-    try{
-      const q = encodeURIComponent(cleanTeamQuery(name) || name);
-      const res = await fetch(`https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=${q}`);
-      const js = await res.json();
-      const badge = (js.teams||[]).find(t=>t.strSport==='Soccer'&&t.strBadge)?.strBadge || '';
-      logoCache[name] = badge ? `${badge}/tiny` : '0';
-      localStorage.setItem(LOGO_CACHE, JSON.stringify(logoCache));
-      if(badge && img.isConnected) img.src = `${badge}/tiny`;
-    }catch{}
-  }
+    if(!force && logoCache[name] !== undefined){
+      if(logoCache[name] !== '0') img.src = logoCache[name];
+      return;
+    }
+    const badge = await fetchRealBadge(name);
+    logoCache[name] = badge || '0';
+    localStorage.setItem(LOGO_CACHE, JSON.stringify(logoCache));
+    if(badge && img.isConnected) img.src = badge;
+  }));
   const liveCount = Object.values(logoCache).filter(v=>v && v!=='0').length;
-  $('catalogInfo').textContent = `${clubs.length} kulüp • ${liveCount} canlı arma (diğerleri özel SVG)`;
+  $('catalogInfo').textContent = `${clubs.length} kulüp • ${liveCount} gerçek logo`;
 }
 
 function flagUrl(c){ const k = ISO[c]; return k ? `https://flagcdn.com/w80/${k}.png` : ''; }
+
+function glowRing(id){
+  const el = $(id);
+  if(!el) return;
+  el.classList.add('win');
+  setTimeout(()=>el.classList.remove('win'), 1100);
+}
 
 function drawWheel(canvas, items, isCountry=false){
   const ctx = canvas.getContext('2d');
@@ -264,7 +285,7 @@ function drawWheel(canvas, items, isCountry=false){
   canvas.style.transform = 'rotate(0deg)';
 }
 
-function spinOnce(canvas, items, onDone){
+function spinOnce(canvas, items, ringId, onDone){
   if(!items.length) return Promise.resolve(null);
   const idx = Math.floor(Math.random()*items.length);
   const slice = 360/items.length;
@@ -273,7 +294,13 @@ function spinOnce(canvas, items, onDone){
   void canvas.offsetWidth;
   canvas.style.transition = 'transform 4.4s cubic-bezier(.14,.82,.12,1)';
   canvas.style.transform = `rotate(${deg}deg)`;
-  return new Promise(res=>{ canvas.addEventListener('transitionend', ()=>{ onDone(items[idx], idx); res(items[idx]); }, {once:true}); });
+  return new Promise(res=>{
+    canvas.addEventListener('transitionend', ()=>{
+      glowRing(ringId);
+      onDone(items[idx], idx);
+      res(items[idx]);
+    }, {once:true});
+  });
 }
 
 function eligibleTeams(country, league, player){
@@ -323,22 +350,22 @@ function renderPickedBox(){
   hydrateLogos();
 }
 
-$('spinCountry').onclick = async ()=>{ if(busy||!countries.length) return; busy=true; await spinOnce($('countryWheel'),countries,onCountry); busy=false; };
+$('spinCountry').onclick = async ()=>{ if(busy||!countries.length) return; busy=true; await spinOnce($('countryWheel'),countries,'countryRing',onCountry); busy=false; };
 $('leagueSelect').onchange = e=>{ selLeague=e.target.value; const p=state.players[pickedPlayer]||state.players[+$('assignSelect').value]; const arr=eligibleTeams(selCountry,selLeague,p); $('spinTeam').disabled=!arr.length; drawWheel($('teamWheel'),arr,false); };
-$('spinTeam').onclick = async ()=>{ if(busy) return; const p=state.players[pickedPlayer]||state.players[+$('assignSelect').value]; const arr=eligibleTeams(selCountry,selLeague,p); if(!arr.length) return; busy=true; await spinOnce($('teamWheel'),arr,onTeam); busy=false; };
-$('spinPlayer').onclick = async ()=>{ if(busy||!state.players.length) return; busy=true; await spinOnce($('playerWheel'),state.players,onPlayer); busy=false; };
+$('spinTeam').onclick = async ()=>{ if(busy) return; const p=state.players[pickedPlayer]||state.players[+$('assignSelect').value]; const arr=eligibleTeams(selCountry,selLeague,p); if(!arr.length) return; busy=true; await spinOnce($('teamWheel'),arr,'teamRing',onTeam); busy=false; };
+$('spinPlayer').onclick = async ()=>{ if(busy||!state.players.length) return; busy=true; await spinOnce($('playerWheel'),state.players,'playerRing',onPlayer); busy=false; };
 
 $('spinAll').onclick = async ()=>{
   if(busy||!countries.length||!state.players.length) return; busy=true; showTab('draw');
-  const pl = await spinOnce($('playerWheel'), state.players, onPlayer);
-  const c = await spinOnce($('countryWheel'), countries, onCountry);
+  const pl = await spinOnce($('playerWheel'), state.players, 'playerRing', onPlayer);
+  const c = await spinOnce($('countryWheel'), countries, 'countryRing', onCountry);
   if(c && pl){
     const leagues = [...new Set(clubs.filter(x=>x.country===c).map(x=>x.league))];
     const pickL = leagues.find(l=>eligibleTeams(c,l,pl).some(t=>norm(t.name)!==norm(lastOf(pl)))) || leagues[0] || '';
     if(pickL){ selLeague = pickL; $('leagueSelect').value = pickL; }
     const arr = eligibleTeams(c, selLeague, pl);
     drawWheel($('teamWheel'), arr, false);
-    await spinOnce($('teamWheel'), arr, onTeam);
+    await spinOnce($('teamWheel'), arr, 'teamRing', onTeam);
   }
   busy = false;
 };
@@ -350,6 +377,12 @@ $('assignBtn').onclick = ()=>{
   renderPlayers(); renderStandings(); renderPickedBox();
   $('matchTicker').innerHTML = `<span class="pill">${esc(p.name)}</span> → ${crestImg(pickedClub.name,'crest-xs')}<b>${esc(pickedClub.name)}</b>`;
   hydrateLogos();
+};
+
+$('rescanLogos').onclick = async ()=>{
+  localStorage.removeItem(LOGO_CACHE);
+  logoCache = {};
+  await hydrateLogos(true);
 };
 
 function renderCatalog(){
@@ -382,6 +415,7 @@ function bindScores(root){
     const f=state.fixtures[i], hp=state.players.find(p=>p.id===f.homeId), ap=state.players.find(p=>p.id===f.awayId);
     f.homeTeam=hp?.currentTeam||f.homeTeam||''; f.awayTeam=ap?.currentTeam||f.awayTeam||''; f.hg=+h; f.ag=+a;
     save(); renderFixtures(); renderStandings();
+    $('matchTicker').innerHTML = `<span class="pill">SKOR</span> <b>${esc(f.homeName)} ${f.hg} - ${f.ag} ${esc(f.awayName)}</b>`;
   });
 }
 function renderFixtures(){
