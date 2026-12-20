@@ -3,124 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC 27 ELITE TOURNAMENT</title>
+<title>FC 27 • Stadyum Turnuva Merkezi</title>
 <style>
 :root{
-  --bg:#060c14;--panel:#0e1826;--panel2:#132133;--line:#243850;
-  --lime:#b7ff35;--cyan:#38bdf8;--mint:#00e5a8;--gold:#ffd166;
-  --text:#f3f7fb;--muted:#8fa3b8;--danger:#ff5c77;
+  --pitch-1:#0d3b26;
+  --pitch-2:#0f4c30;
+  --pitch-3:#082618;
+  --surface:#0c2b1d;
+  --surface-2:#123b28;
+  --line:#246346;
+  --accent:#c8ff00;
+  --accent-2:#00e5a8;
+  --gold:#ffd166;
+  --orange:#ff5a1f;
+  --text:#f4fbf7;
+  --muted:#a6cbb8;
+  --danger:#ff4d6d;
 }
 *{box-sizing:border-box}
 body{
-  margin:0;color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,Arial;
+  margin:0;color:var(--text);font:14px/1.5 "Segoe UI",Inter,system-ui,Arial;
+  min-height:100vh;overflow-x:hidden;
+  /* Çim saha şeritleri + stadyum projektör ışığı */
   background:
-    radial-gradient(circle at 18% 0%,rgba(56,189,248,.16),transparent 42%),
-    radial-gradient(circle at 85% 8%,rgba(183,255,53,.12),transparent 38%),
-    var(--bg);
-  min-height:100vh;
+    radial-gradient(ellipse at 50% -10%, rgba(255,255,255,.22) 0%, transparent 45%),
+    radial-gradient(circle at 10% 10%, rgba(200,255,0,.12), transparent 36%),
+    radial-gradient(circle at 90% 15%, rgba(0,229,168,.12), transparent 36%),
+    repeating-linear-gradient(
+      90deg,
+      var(--pitch-1) 0px,
+      var(--pitch-1) 70px,
+      var(--pitch-2) 70px,
+      var(--pitch-2) 140px
+    );
+}
+/* Saha orta yuvarlak ve çizgi dokusu */
+body::before{
+  content:"";position:fixed;left:50%;top:50%;width:520px;height:520px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  border:2px solid rgba(255,255,255,.06);pointer-events:none;z-index:-1;
 }
 header{
-  position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
-  background:rgba(6,12,20,.88);border-bottom:1px solid var(--line);
-  padding:14px max(16px,calc((100vw - 1240px)/2));
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);
+  background:rgba(7,31,20,.92);border-bottom:2px solid var(--accent);
+  padding:14px max(16px,calc((100vw - 1280px)/2));
   display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  box-shadow:0 8px 28px rgba(0,0,0,.35);
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.6px}
-.brand-badge{background:var(--lime);color:#091405;padding:4px 8px;border-radius:7px;font-size:12px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;letter-spacing:.7px;font-size:20px}
+.brand-badge{background:var(--accent);color:#082012;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:900}
 .muted{color:var(--muted)}
-main{max-width:1240px;margin:auto;padding:18px 16px 64px}
-.banner{
-  border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px;
-  background:linear-gradient(90deg,rgba(6,12,20,.94),rgba(14,24,38,.78)),
-    url("https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1400&q=60") center/cover;
-  padding:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;
+main{max-width:1280px;margin:auto;padding:20px 16px 70px}
+.hero{
+  border:1px solid rgba(200,255,0,.35);border-radius:18px;padding:20px 22px;margin-bottom:18px;
+  background:
+    linear-gradient(105deg, rgba(6,28,18,.92), rgba(14,58,38,.78)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 36px, transparent 36px 72px);
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  box-shadow:0 14px 36px rgba(0,0,0,.35);
 }
-.stats{display:flex;gap:8px;flex-wrap:wrap}
-.stat{background:rgba(6,12,20,.82);border:1px solid var(--line);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,3.2vw,32px);line-height:1.1}
+.hero p{margin:0;color:var(--muted)}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stat{
+  background:rgba(5,22,14,.75);border:1px solid var(--line);
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;color:var(--accent);
+}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 button,select,input{font:inherit}
 button{
-  background:var(--panel2);color:var(--text);border:1px solid var(--line);
-  padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:700;
+  background:var(--surface-2);color:var(--text);border:1px solid var(--line);
+  padding:10px 15px;border-radius:11px;cursor:pointer;font-weight:800;transition:.15s;
 }
-button:hover:not(:disabled){border-color:var(--lime)}
+button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-1px)}
 button:disabled{opacity:.42;cursor:not-allowed}
-.primary{background:var(--lime);color:#091405;border-color:var(--lime);font-weight:900}
-.mint{background:var(--mint);color:#051812;border-color:var(--mint);font-weight:900}
-.danger{background:#34131c;color:#ffd6df;border-color:#7c283d}
-.tab.active{background:var(--lime);color:#091405;border-color:var(--lime)}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
-.c4{grid-column:span 4}.c6{grid-column:span 6}.c7{grid-column:span 7}.c5{grid-column:span 5}.c12{grid-column:span 12}
-.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.card-top h2{margin:0;font-size:13px;letter-spacing:.7px;text-transform:uppercase}
-.tag{font-size:10px;padding:3px 7px;border-radius:6px;background:rgba(56,189,248,.14);color:#8ce0ff;border:1px solid rgba(56,189,248,.3)}
+.primary{background:var(--accent);color:#082012;border-color:var(--accent)}
+.mint{background:var(--accent-2);color:#052219;border-color:var(--accent-2)}
+.danger{background:#471422;color:#ffd6df;border-color:#9e2a47}
+.tab.active{background:var(--accent);color:#082012;border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}
+.card{
+  background:linear-gradient(160deg, rgba(16,56,38,.93), rgba(8,31,20,.95));
+  border:1px solid var(--line);border-radius:17px;padding:16px;min-width:0;
+  box-shadow:0 12px 30px rgba(0,0,0,.32);
+}
+.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c12{grid-column:span 12}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid rgba(255,255,255,.1)}
+.card-top h2{margin:0;font-size:14px;letter-spacing:.7px;text-transform:uppercase}
+.tag{font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(200,255,0,.14);color:var(--accent);border:1px solid rgba(200,255,0,.35);font-weight:800}
+
+/* Profesyonel Çarklar */
 .wheel-wrap{position:relative;display:grid;place-items:center;padding:8px 0 12px}
-.ptr{width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--lime);margin-bottom:-12px;z-index:3}
-.ring{position:relative;width:min(76vw,276px);aspect-ratio:1;border-radius:50%;padding:7px;background:conic-gradient(var(--lime),var(--cyan),var(--gold),var(--lime))}
-.wheel{width:100%;height:100%;border-radius:50%;display:block;transition:transform 4.4s cubic-bezier(.14,.82,.12,1);background:var(--bg)}
-.cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:60px;height:60px;border-radius:50%;background:var(--bg);border:2px solid var(--lime);display:grid;place-items:center;font-weight:900;font-size:11px;color:var(--lime);pointer-events:none;overflow:hidden}
-.out{margin:8px 0 10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);min-height:38px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:var(--lime);text-align:center}
-.flag{width:26px;height:17px;object-fit:cover;border-radius:3px}
-input,select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.ptr{
+  width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;
+  border-top:26px solid var(--gold);margin-bottom:-13px;z-index:5;
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));
+}
+.ring{
+  position:relative;width:min(76vw,286px);aspect-ratio:1;border-radius:50%;padding:8px;
+  background:conic-gradient(var(--accent),var(--gold),var(--accent-2),var(--orange),var(--accent));
+  box-shadow:0 12px 30px rgba(0,0,0,.45);
+}
+.wheel{
+  width:100%;height:100%;border-radius:50%;display:block;
+  transition:transform 4.2s cubic-bezier(.12,.8,.1,1);
+  background:var(--pitch-3);
+}
+.cap{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:64px;height:64px;border-radius:50%;background:#061b11;border:3px solid var(--gold);
+  display:grid;place-items:center;font-weight:900;font-size:11px;color:var(--gold);
+  pointer-events:none;overflow:hidden;
+}
+.out{
+  margin:8px 0 10px;padding:9px 12px;border-radius:10px;background:rgba(5,22,14,.85);
+  border:1px solid var(--line);min-height:40px;display:flex;align-items:center;justify-content:center;
+  gap:8px;font-weight:900;color:var(--accent);text-align:center;
+}
+.flag{width:28px;height:18px;object-fit:cover;border-radius:3px;border:1px solid #fff4}
+input,select{background:#061c12;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
 input{flex:1}select{width:100%}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:9px;max-height:390px;overflow:auto;margin-top:12px}
-.club{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
-.club.sel{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}
-.logo-img{width:46px;height:46px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:10px;background:rgba(255,255,255,.04);padding:3px}
+.catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px;max-height:390px;overflow:auto;margin-top:12px}
+.club{background:rgba(5,22,14,.85);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;transition:.15s}
+.club:hover{border-color:var(--gold);transform:translateY(-2px)}
+.club.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.logo-img{width:48px;height:48px;object-fit:contain;display:block;margin:0 auto 6px;border-radius:10px;background:rgba(255,255,255,.06);padding:3px}
 .logo-xs{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:4px;border-radius:4px}
 .club b{display:block;font-size:12px}.club small{color:var(--muted);font-size:10px}
 .list{display:grid;gap:8px;margin-top:10px}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
-.score{width:58px!important;flex:0 0 58px!important;text-align:center;font-weight:900}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(5,22,14,.85);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.score{width:60px!important;flex:0 0 60px!important;text-align:center;font-weight:900}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--muted);font-size:11px;text-transform:uppercase}
+th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gold);font-size:11px;text-transform:uppercase}
 @media(max-width:960px){.c4,.c5,.c6,.c7{grid-column:span 12}}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="brand"><span class="brand-badge">FC</span> FC 27 ELITE <span class="muted" style="font-size:11px">TOURNAMENT MANAGEMENT SYSTEM</span></div>
+  <div class="brand"><span class="brand-badge">FC 27</span> STADYUM TURNUVA MERKEZİ</div>
   <div class="row">
-    <button id="quickDraw" class="primary">⚡ HIZLI KURA</button>
-    <button id="exportBtn">Yedek indir</button>
-    <label class="row" style="margin:0"><button type="button" onclick="$('importFile').click()">Yedek yükle</button><input id="importFile" type="file" accept=".json" hidden></label>
-    <button id="resetBtn" class="danger">Turnuvayı sıfırla</button>
+    <button id="quickDraw" class="primary">⚡ 3 ÇARKI ÇEVİR</button>
+    <button id="exportBtn">Yedek İndir</button>
+    <label class="row" style="margin:0"><button type="button" onclick="$('importFile').click()">Yedek Yükle</button><input id="importFile" type="file" accept=".json" hidden></label>
+    <button id="resetBtn" class="danger">Sıfırla</button>
   </div>
 </header>
 
 <main>
-  <section class="banner">
+  <section class="hero">
     <div>
-      <div class="muted" style="font-size:12px">Oyuncularını kaydet, kura sistemini çalıştır, fikstürü oluştur ve şampiyonu puan tablosunda takip et.</div>
-      <div class="stats" style="margin-top:10px">
+      <h1>Stadyum hazır, <span style="color:var(--accent)">kura ve fikstür tek merkezde.</span></h1>
+      <p>Bayraklı ülke çarkı • Lig/Takım çarkı • Oyuncu çarkı • İsim bazlı fikstür ve canlı puan tablosu</p>
+      <div class="stats">
         <span class="stat" id="sPlayers">0 OYUNCU</span>
         <span class="stat" id="sTeams">0 ATANAN TAKIM</span>
         <span class="stat" id="sMatches">0 TAMAMLANAN MAÇ</span>
       </div>
     </div>
-    <div class="tag" id="logoStatus">LOGOLAR HAZIR</div>
+    <div class="tag" id="logoStatus">LOGOLAR AKTİF</div>
   </section>
 
   <div class="tabs">
-    <button class="tab active" data-tab="draw">Kura Merkezi</button>
-    <button class="tab" data-tab="players">Oyuncular</button>
-    <button class="tab" data-tab="fixtures">Fikstür & Skor</button>
-    <button class="tab" data-tab="table">Puan Tablosu</button>
+    <button class="tab active" data-tab="draw">🎯 3'lü Çark Merkezi</button>
+    <button class="tab" data-tab="players">👥 Oyuncular</button>
+    <button class="tab" data-tab="fixtures">📅 Fikstür & Skor</button>
+    <button class="tab" data-tab="table">🏆 Puan Tablosu</button>
   </div>
 
   <section id="draw" class="grid">
     <div class="card c4">
-      <div class="card-top"><h2>01 Ülke Kurası</h2><span class="tag">BAYRAKLI</span></div>
-      <div class="wheel-wrap"><div class="ptr"></div><div class="ring"><canvas id="countryWheel" width="600" height="600" class="wheel"></canvas><div class="cap">COUNTRY</div></div></div>
+      <div class="card-top"><h2>01 • Ülke Çarkı</h2><span class="tag">BAYRAKLI</span></div>
+      <div class="wheel-wrap"><div class="ptr"></div><div class="ring"><canvas id="countryWheel" width="600" height="600" class="wheel"></canvas><div class="cap">ÜLKE</div></div></div>
       <div id="countryOut" class="out">Ülke seç</div>
       <button id="spinCountry" class="primary" style="width:100%">ÜLKE ÇARKINI ÇEVİR</button>
     </div>
 
     <div class="card c4">
-      <div class="card-top"><h2>02 Takım Kurası</h2><span class="tag">CLUB DRAW</span></div>
+      <div class="card-top"><h2>02 • Takım Çarkı</h2><span class="tag">CLUB DRAW</span></div>
       <select id="leagueSelect" style="margin-bottom:8px"></select>
       <div class="wheel-wrap"><div class="ptr"></div><div class="ring"><canvas id="teamWheel" width="600" height="600" class="wheel"></canvas><div class="cap" id="teamCap">CLUB</div></div></div>
       <div id="teamOut" class="out">Takım seç</div>
@@ -128,8 +190,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}
     </div>
 
     <div class="card c4">
-      <div class="card-top"><h2>03 Oyuncu Kurası</h2><span class="tag">PLAYER DRAW</span></div>
-      <div class="wheel-wrap"><div class="ptr"></div><div class="ring"><canvas id="playerWheel" width="600" height="600" class="wheel"></canvas><div class="cap">PLAYER</div></div></div>
+      <div class="card-top"><h2>03 • Oyuncu Çarkı</h2><span class="tag">PLAYER DRAW</span></div>
+      <div class="wheel-wrap"><div class="ptr"></div><div class="ring"><canvas id="playerWheel" width="600" height="600" class="wheel"></canvas><div class="cap">KİM?</div></div></div>
       <div id="playerOut" class="out">Oyuncu seç</div>
       <button id="spinPlayer" class="mint" style="width:100%">OYUNCU SEÇ</button>
     </div>
@@ -144,12 +206,12 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}
     </div>
 
     <div class="card c5">
-      <div class="card-top"><h2>Takım Atama Paneli</h2><span class="tag">ASSIGNMENT</span></div>
+      <div class="card-top"><h2>Takım Atama Paneli</h2><span class="tag">ASSIGN</span></div>
       <div id="pickedBox" class="item" style="margin-bottom:10px"><span class="muted">Henüz kulüp seçilmedi</span></div>
       <label class="muted" style="font-size:12px">Takım atanacak oyuncu</label>
       <select id="assignSelect" style="margin:4px 0 10px"></select>
       <button id="assignBtn" class="mint" style="width:100%" disabled>SEÇİLİ TAKIMI ATA</button>
-      <div class="card-top" style="margin-top:16px"><h2>İşlem Geçmişi</h2><span class="tag">SON 5</span></div>
+      <div class="card-top" style="margin-top:16px"><h2>Son İşlemler</h2><span class="tag">SON 5</span></div>
       <div id="historyList" class="list"></div>
     </div>
   </section>
@@ -157,7 +219,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}
   <section id="players" class="grid" hidden>
     <div class="card c6">
       <div class="card-top"><h2>Oyuncu Ekle</h2></div>
-      <div class="row"><input id="playerInput" placeholder="Oyuncu adı"><button id="addPlayerBtn" class="primary">Ekle</button></div>
+      <div class="row"><input id="playerInput" placeholder="Oyuncu adı (ör. Hasan, Mert)"><button id="addPlayerBtn" class="primary">Ekle</button></div>
     </div>
     <div class="card c6">
       <div class="card-top"><h2>Oyuncu Listesi</h2></div>
@@ -192,14 +254,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase}
 </main>
 
 <script>
-const STORAGE = 'fc27_elite_v1';
-const LOGO_CACHE = 'fc27_elite_logos_v1';
+const STORAGE = 'fc27_stadium_v1';
+const LOGO_CACHE = 'fc27_stadium_logos_v1';
 const ISO = {
   'Turkey':'tr','England':'gb-eng','Spain':'es','Germany':'de','Italy':'it','France':'fr',
-  'Portugal':'pt','Netherlands':'nl','Brazil':'br','Argentina':'ar','Saudi Arabia':'sa','USA':'us'
+  'Portugal':'pt','Netherlands':'nl'
 };
 
-// Dış proxy çökse bile her zaman dolu gelen katalog
 const CLUBS = [
   ['Turkey','Trendyol Süper Lig','Galatasaray'],['Turkey','Trendyol Süper Lig','Fenerbahçe'],['Turkey','Trendyol Süper Lig','Beşiktaş'],['Turkey','Trendyol Süper Lig','Trabzonspor'],
   ['England','Premier League','Arsenal'],['England','Premier League','Manchester City'],['England','Premier League','Liverpool'],['England','Premier League','Chelsea'],['England','Premier League','Manchester United'],['England','Premier League','Tottenham'],
@@ -218,7 +279,7 @@ const norm = s => (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0
 let state = (() => {
   try{
     const d = JSON.parse(localStorage.getItem(STORAGE)||'null');
-    if(d && Array.isArray(d.players)) return d;
+    if(d && Array.isArray(d.players) && d.players.length) return d;
   }catch{}
   return {
     players:[
@@ -283,15 +344,15 @@ function drawWheel(canvas, items, isCountry=false){
   const arr = items.length ? items : ['—'];
   const n = arr.length, cx=300, cy=300, r=294, slice=Math.PI*2/n;
   ctx.clearRect(0,0,600,600);
-  const pal = ['#b7ff35','#16293d','#ffd166','#0f1c2b','#38bdf8','#223a52'];
+  const pal = ['#c8ff00','#0e3a26','#ffd166','#145236','#00e5a8','#0a2619'];
   arr.forEach((it,i)=>{
     const s=-Math.PI/2+i*slice, e=s+slice;
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath();
-    ctx.fillStyle=pal[i%pal.length]; ctx.fill(); ctx.strokeStyle='#060c14'; ctx.lineWidth=3; ctx.stroke();
+    ctx.fillStyle=pal[i%pal.length]; ctx.fill(); ctx.strokeStyle='#061b11'; ctx.lineWidth=3; ctx.stroke();
     ctx.save(); ctx.translate(cx,cy); ctx.rotate(s+slice/2);
     const label = typeof it==='string' ? it : it.name;
     const dark = [0,2,4].includes(i%pal.length);
-    ctx.fillStyle = dark ? '#060c14' : '#f3f7fb';
+    ctx.fillStyle = dark ? '#061b11' : '#f4fbf7';
     ctx.textAlign='right'; ctx.font='bold '+(n>14?'12':'15')+'px Arial';
     if(isCountry && flagImgs[label]){ ctx.drawImage(flagImgs[label],r-46,-12,32,22); ctx.fillText(label.slice(0,11),r-54,5); }
     else{ ctx.fillText(label.slice(0,16),r-18,5); }
@@ -300,17 +361,21 @@ function drawWheel(canvas, items, isCountry=false){
   canvas.style.transform='rotate(0deg)';
 }
 
+// Güvenli dönüş: transitionend tetiklenmese bile 4.35s sonra kesin sonlanır
 function spinWheel(canvas, items, cb){
-  if(!items.length) return Promise.resolve(null);
+  if(!items || !items.length) return Promise.resolve(null);
   const idx = Math.floor(Math.random()*items.length);
   const slice = 360/items.length;
   const deg = 360*6 + (360 - (idx*slice + slice/2));
   canvas.style.transition='none'; canvas.style.transform='rotate(0deg)';
   void canvas.offsetWidth;
-  canvas.style.transition='transform 4.4s cubic-bezier(.14,.82,.12,1)';
+  canvas.style.transition='transform 4.2s cubic-bezier(.12,.8,.1,1)';
   canvas.style.transform=`rotate(${deg}deg)`;
   return new Promise(res=>{
-    canvas.addEventListener('transitionend',()=>{ cb(items[idx],idx); res(items[idx]); },{once:true});
+    let done = false;
+    const finish = () => { if(done) return; done = true; cb(items[idx], idx); res(items[idx]); };
+    canvas.addEventListener('transitionend', finish, {once:true});
+    setTimeout(finish, 4350);
   });
 }
 
@@ -346,13 +411,14 @@ function setPlayer(_, idx){
   pickedPlayer = idx;
   const p = state.players[idx];
   if(!p) return;
-  $('playerOut').textContent = p.name;
+  $('playerOut').textContent = `🎯 ${p.name}`;
   $('assignSelect').value = String(idx);
   renderPickedBox();
 }
 
 function renderPickedBox(){
-  const idx = +$('assignSelect').value || 0;
+  const rawIdx = $('assignSelect').value;
+  const idx = rawIdx === '' ? pickedPlayer : +rawIdx;
   const p = state.players[idx];
   const same = !!(p && pickedClub && lastOf(p) && norm(pickedClub.name)===norm(lastOf(p)));
   $('pickedBox').innerHTML = pickedClub
@@ -376,8 +442,10 @@ function renderCatalog(){
 
 function renderPlayers(){
   $('assignSelect').innerHTML = state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}${lastOf(p)?` (Son: ${esc(lastOf(p))})`:''}</option>`).join('') || '<option value="">Oyuncu ekle</option>';
+  if(state.players[pickedPlayer]) $('assignSelect').value = String(pickedPlayer);
   drawWheel($('playerWheel'), state.players.map(p=>p.name), false);
   $('playerOut').textContent = state.players[pickedPlayer]?.name || 'Oyuncu seç';
+  $('spinPlayer').disabled = !state.players.length;
   $('playerList').innerHTML = state.players.map((p,i)=>`
     <div class="item">
       <div class="row">${lastOf(p)?logoHtml(lastOf(p),'logo-xs'):''}<div><b>${esc(p.name)}</b><div class="muted" style="font-size:12px">Son takım: ${lastOf(p)||'-'}</div></div></div>
@@ -386,6 +454,7 @@ function renderPlayers(){
   $('playerList').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
     const p = state.players.splice(+b.dataset.del,1)[0];
     state.fixtures = state.fixtures.filter(f=>f.homeId!==p.id&&f.awayId!==p.id);
+    if(pickedPlayer >= state.players.length) pickedPlayer = Math.max(0, state.players.length-1);
     save(); renderPlayers(); renderFixtures(); renderStandings();
   });
   hydrateLogos();
@@ -482,7 +551,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 });
 $('searchInput').oninput=renderCatalog;
 $('countryFilter').onchange=renderCatalog;
-$('assignSelect').onchange=renderPickedBox;
+$('assignSelect').onchange=e=>{pickedPlayer=+e.target.value;renderPickedBox();};
 
 $('countryFilter').innerHTML='<option value="">Tüm Ülkeler</option>'+countries.map(c=>`<option>${esc(c)}</option>`).join('');
 countries.forEach(c=>{const u=flagUrl(c);if(!u)return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{flagImgs[c]=im;drawWheel($('countryWheel'),countries,true);};im.src=u;});
