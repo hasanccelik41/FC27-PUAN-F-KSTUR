@@ -40,9 +40,11 @@ select{width:100%}
 .pointer{width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:27px solid var(--green);filter:drop-shadow(0 3px 4px #000);margin-bottom:-8px;z-index:2}
 .result{font-size:17px;font-weight:800;color:var(--green);min-height:34px;text-align:center;margin:8px;display:flex;align-items:center;justify-content:center;gap:8px}
 .flag{width:28px;height:19px;object-fit:cover;border-radius:3px;border:1px solid #ffffff33;vertical-align:middle}
-.teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:9px;max-height:380px;overflow:auto;margin-top:12px}
+.teamgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px;max-height:400px;overflow:auto;margin-top:12px}
 .team{background:#0a1726;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
 .team.picked{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.crest{width:46px;height:46px;object-fit:contain;display:grid;place-items:center;margin:0 auto 7px;border-radius:12px}
+.crest-sm{width:28px;height:28px;object-fit:contain;display:inline-grid;place-items:center;vertical-align:middle;border-radius:7px}
 .team b{font-size:13px;display:block}
 .team small{color:var(--muted)}
 .list{display:grid;gap:9px;margin-top:12px}
@@ -60,15 +62,15 @@ th{color:var(--muted);font-weight:600}
 <header>
   <div>
     <div class="brand">FC 27 <span>• ADALETLİ FİKSTÜR</span></div>
-    <div class="sub">İsim bazlı fikstür • Sürekli takım seçimi & skor merkezi</div>
+    <div class="sub">İsim bazlı fikstür • Garantili arma/logo sistemi • Sürekli skor girişi</div>
   </div>
   <button id="resetAll" class="danger">Turnuvayı Sıfırla</button>
 </header>
 
 <main>
 <section class="hero">
-  <h1>İsimler sabit, <span style="color:var(--green)">takımlar her maç değişir.</span></h1>
-  <p>Ülke bayraklı çark • Oyuncuya anlık takım seç • Skorları anında işle • Puan topla</p>
+  <h1>İsimler sabit, <span style="color:var(--green)">her takımın arması hazır.</span></h1>
+  <p>Ülke bayraklı çark • Garantili SVG + canlı logo • Sürekli takım seçimi • Hızlı skor girişi</p>
 </section>
 
 <div class="tabs">
@@ -108,14 +110,11 @@ th{color:var(--muted);font-weight:600}
       <select id="assignPlayer"><option>Önce oyuncu ekle</option></select>
     </div>
     <button id="assignBtn" class="primary" style="width:100%;margin-top:10px" disabled>OYUNCUYA TAKIM SEÇ</button>
-    <div class="muted" style="margin-top:12px;font-size:12px">
-      Takım kilidi yoktur: İstediğin zaman aynı oyuncuya yeni takım çekip puan toplamaya devam edebilirsin.
-    </div>
   </div>
 
   <div class="panel span12">
     <div class="row" style="justify-content:space-between">
-      <h2>Takım kataloğu (Manuel seçim)</h2>
+      <h2>Takım kataloğu (Garantili logolu)</h2>
       <span id="catalogCount" class="muted">Veri bekleniyor…</span>
     </div>
     <div class="row">
@@ -179,7 +178,8 @@ th{color:var(--muted);font-weight:600}
 
 <script>
 const SOURCE = 'https://r.jina.ai/http://www.fifplay.com/fc-27-clubs/';
-const STORAGE_KEY = 'fc27_names_mode_v1';
+const STORAGE_KEY = 'fc27_names_mode_v2';
+const LOGO_CACHE_KEY = 'fc27_logo_cache_v1';
 
 const COUNTRY_ISO = {
   'Turkey':'tr','Türkiye':'tr','England':'gb-eng','Scotland':'gb-sct','Wales':'gb-wls','Ireland':'ie',
@@ -205,6 +205,9 @@ let selectedCountry = '';
 let selectedLeague = '';
 let picked = null;
 let spinning = false;
+let logoCache = loadLogoCache();
+let activeFetches = 0;
+const logoQueue = [];
 
 let state = loadState();
 const $ = id => document.getElementById(id);
@@ -219,8 +222,81 @@ function loadState(){
   return { players: [], fixtures: [], doubleLeg: true };
 }
 function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function loadLogoCache(){ try{ return JSON.parse(localStorage.getItem(LOGO_CACHE_KEY)||'{}'); }catch{ return {}; } }
+function saveLogoCache(){ try{ localStorage.setItem(LOGO_CACHE_KEY, JSON.stringify(logoCache)); }catch{} }
 function norm(s){ return (s||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function hashStr(str){
+  let h = 2166136261;
+  for(let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+function crestSvgDataUrl(name){
+  const h = hashStr(name);
+  const palette = [
+    ['#b7ff35','#07111f'], ['#ff4d6d','#ffffff'], ['#38bdf8','#07111f'],
+    ['#f59e0b','#07111f'], ['#a855f7','#ffffff'], ['#10b981','#07111f']
+  ];
+  const [bg, fg] = palette[h % palette.length];
+  const initials = name.replace(/[^a-zA-Z0-9ğüşöçıİĞÜŞÖÇ\s]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase() || 'FC';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+    <path d="M48 6 L84 20 L78 58 C75 75 62 85 48 90 C34 85 21 75 18 58 L12 20 Z" fill="${bg}" stroke="#f4f8fc" stroke-width="4"/>
+    <text x="48" y="57" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="28" fill="${fg}">${initials}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function crestImgHtml(name, cls='crest'){
+  const cached = logoCache[name];
+  const src = (cached && cached !== 'NONE') ? cached : crestSvgDataUrl(name);
+  return `<img class="${cls}" data-crest="${esc(name)}" src="${src}" alt="${esc(name)}">`;
+}
+
+function pumpLogoQueue(){
+  while(activeFetches < 3 && logoQueue.length){
+    const { name, img } = logoQueue.shift();
+    if(logoCache[name] !== undefined){
+      if(logoCache[name] !== 'NONE' && img.isConnected) img.src = logoCache[name];
+      continue;
+    }
+    activeFetches++;
+    (async () => {
+      try{
+        const q = encodeURIComponent(`${name} football club logo`);
+        const u = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${q}&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=120&format=json&origin=*`;
+        const d = await (await fetch(u)).json();
+        const p = Object.values(d.query?.pages||{})[0];
+        const url = p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url || '';
+        if(url && !/\.svg(\?|$)/i.test(url)){
+          logoCache[name] = url;
+          saveLogoCache();
+          if(img.isConnected) img.src = url;
+        }else{
+          logoCache[name] = 'NONE';
+          saveLogoCache();
+        }
+      }catch{
+        // SVG arma zaten ekranda; önbelleğe kalıcı NONE yazmıyoruz
+      }finally{
+        activeFetches--;
+        pumpLogoQueue();
+      }
+    })();
+  }
+}
+
+function hydrateCrests(){
+  document.querySelectorAll('img[data-crest]').forEach(img=>{
+    const name = img.dataset.crest;
+    if(img.dataset.queued) return;
+    img.dataset.queued = '1';
+    img.onerror = () => { img.onerror = null; img.src = crestSvgDataUrl(name); };
+    if(logoCache[name] === undefined) logoQueue.push({ name, img });
+  });
+  pumpLogoQueue();
+}
 
 function flagUrl(country){
   const code = COUNTRY_ISO[country];
@@ -233,7 +309,7 @@ function preloadFlags(){
     if(!url || flagImgs[c]) return;
     const img = new Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => { flagImgs[c] = img; drawWheel($('countryWheel'), countries); };
+    img.onload = () => { flagImgs[c] = img; drawWheel($('countryWheel'), countries, true); };
     img.src = url;
   });
 }
@@ -271,7 +347,7 @@ async function loadClubs(){
 
   countries = [...new Set(clubs.map(c=>c.country))].sort((a,b)=>a.localeCompare(b));
   preloadFlags();
-  drawWheel($('countryWheel'), countries);
+  drawWheel($('countryWheel'), countries, true);
   $('countryFilter').innerHTML = '<option value="">Tüm ülkeler</option>' + countries.map(c=>`<option>${esc(c)}</option>`).join('');
   $('countryResult').textContent = 'Ülke çarkı hazır';
   $('doubleLeg').checked = !!state.doubleLeg;
@@ -284,11 +360,13 @@ function renderCatalog(){
   const arr = clubs.filter(c => (!f || c.country === f) && (!q || norm(`${c.name} ${c.league} ${c.country}`).includes(q)));
   $('teamCatalog').innerHTML = arr.slice(0, 80).map(c => `
     <div class="team ${picked?.id===c.id?'picked':''}" data-id="${esc(c.id)}">
+      ${crestImgHtml(c.name, 'crest')}
       <b>${esc(c.name)}</b>
       <small>${esc(c.league)} · ${esc(c.country)}</small>
     </div>
   `).join('') || '<p class="muted">Sonuç bulunamadı.</p>';
   $('teamCatalog').querySelectorAll('.team').forEach(el => el.onclick = () => chooseClub(clubs.find(c=>c.id===el.dataset.id)));
+  hydrateCrests();
 }
 
 function drawWheel(canvas, items, isCountry=false){
@@ -305,9 +383,7 @@ function drawWheel(canvas, items, isCountry=false){
     ctx.fillStyle = colors[i%colors.length]; ctx.fill();
     ctx.strokeStyle = '#07111f'; ctx.lineWidth = 3; ctx.stroke();
 
-    ctx.save();
-    ctx.translate(cx,cy);
-    ctx.rotate(start + slice/2);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(start + slice/2);
     const label = typeof item === 'string' ? item : item.name;
     const lightBg = (i%colors.length===0 || i%colors.length===2);
 
@@ -370,9 +446,7 @@ $('spinCountry').onclick = () => spin(countries, $('countryWheel'), true, c => {
   selectedCountry = c;
   const f = flagUrl(c);
   $('countryResult').innerHTML = `${f?`<img class="flag" src="${f}" alt="">`:''}<span>${esc(c)}</span>`;
-  updateLeague();
-  $('countryFilter').value = c;
-  renderCatalog();
+  updateLeague(); $('countryFilter').value = c; renderCatalog();
 });
 
 $('leagueSelect').onchange = e => { selectedLeague = e.target.value; updateTeamWheel(); };
@@ -384,41 +458,39 @@ $('spinTeam').onclick = () => {
 function chooseClub(c){
   if(!c) return;
   picked = c;
-  $('teamResult').textContent = c.name;
-  $('pickedTeam').innerHTML = `<div class="item"><div><b>${esc(c.name)}</b><div class="muted">${esc(c.league)} · ${esc(c.country)}</div></div><span class="badge">Seçili</span></div>`;
-  updateAssign(); renderCatalog();
+  $('teamResult').innerHTML = `${crestImgHtml(c.name,'crest-sm')}<span>${esc(c.name)}</span>`;
+  $('pickedTeam').innerHTML = `<div class="item"><div class="row">${crestImgHtml(c.name,'crest')}<div><b>${esc(c.name)}</b><div class="muted">${esc(c.league)} · ${esc(c.country)}</div></div></div><span class="badge">Seçili</span></div>`;
+  updateAssign(); renderCatalog(); hydrateCrests();
 }
 
 function updateAssign(){
-  $('assignPlayer').innerHTML = state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}${p.currentTeam?` (Şu an: ${esc(p.currentTeam)})`:''}</option>`).join('') || '<option value="">Önce oyuncu ekle</option>';
+  $('assignPlayer').innerHTML = state.players.map((p,i)=>`<option value="${i}">${esc(p.name)}${p.currentTeam?` (${esc(p.currentTeam)})`:''}</option>`).join('') || '<option value="">Önce oyuncu ekle</option>';
   $('assignBtn').disabled = !picked || !state.players.length;
 }
 
 $('assignBtn').onclick = () => {
   const p = state.players[+$('assignPlayer').value];
   if(!picked || !p) return;
-  p.currentTeam = picked.name;
-  p.currentLeague = picked.league;
+  p.currentTeam = picked.name; p.currentLeague = picked.league;
   save(); renderPlayers(); renderStandings(); updateAssign();
 };
 
 function renderPlayers(){
   $('playerList').innerHTML = state.players.map((p,i)=>`
     <div class="item">
-      <div>
-        <b>${esc(p.name)}</b>
-        <div class="muted">Mevcut takım: ${p.currentTeam ? esc(p.currentTeam) : 'Seçilmedi'}</div>
+      <div class="row">
+        ${p.currentTeam ? crestImgHtml(p.currentTeam,'crest') : ''}
+        <div><b>${esc(p.name)}</b><div class="muted">Mevcut takım: ${p.currentTeam ? esc(p.currentTeam) : 'Seçilmedi'}</div></div>
       </div>
       <button class="danger" data-remove="${i}">Sil</button>
     </div>
   `).join('') || '<p class="muted">Henüz oyuncu eklenmedi.</p>';
-
   $('playerList').querySelectorAll('[data-remove]').forEach(b => b.onclick = () => {
     const p = state.players.splice(+b.dataset.remove, 1)[0];
     state.fixtures = state.fixtures.filter(f => f.homeId !== p.id && f.awayId !== p.id);
     save(); renderPlayers(); renderFixtures(); renderStandings(); updateAssign();
   });
-  updateAssign();
+  updateAssign(); hydrateCrests();
 }
 
 $('addPlayer').onclick = () => {
@@ -436,8 +508,10 @@ function renderFixtures(){
       <div>
         <span class="badge">Hafta ${f.round || 1}</span>
         <b style="margin-left:8px">${esc(f.homeName)} — ${esc(f.awayName)}</b>
-        <div class="muted" style="font-size:12px">
-          ${(f.homeTeam||f.awayTeam) ? `Takımlar: ${esc(f.homeTeam||'?')} vs ${esc(f.awayTeam||'?')}` : 'Skor kaydedilince mevcut takımlar işlenir'}
+        <div class="muted row" style="font-size:12px;margin-top:4px">
+          ${f.homeTeam ? `${crestImgHtml(f.homeTeam,'crest-sm')} ${esc(f.homeTeam)}` : 'Ev sahibi takımı seçilmedi'}
+          <span>vs</span>
+          ${f.awayTeam ? `${crestImgHtml(f.awayTeam,'crest-sm')} ${esc(f.awayTeam)}` : 'Deplasman takımı seçilmedi'}
         </div>
       </div>
       <div class="row">
@@ -464,6 +538,7 @@ function renderFixtures(){
     save(); renderFixtures(); renderStandings();
     const el = $(`saved-${i}`); if(el) el.textContent = '✓ Kayıtlı';
   });
+  hydrateCrests();
 }
 
 $('doubleLeg').onchange = e => { state.doubleLeg = e.target.checked; save(); };
@@ -471,69 +546,48 @@ $('doubleLeg').onchange = e => { state.doubleLeg = e.target.checked; save(); };
 $('makeFixtures').onclick = () => {
   if(state.players.length < 2){ alert('En az 2 oyuncu ekle.'); return; }
   if(state.fixtures.length && !confirm('Mevcut fikstür ve skorlar sıfırlansın mı?')) return;
-
   const list = [...state.players];
   if(list.length % 2 === 1) list.push(null);
   const n = list.length, rounds = n - 1, half = n / 2, firstLeg = [];
-
   for(let r=0; r<rounds; r++){
     for(let i=0; i<half; i++){
       const a = list[i], b = list[n - 1 - i];
       if(a && b){
         const swap = r % 2 === 1 && i === 0;
         const home = swap ? b : a, away = swap ? a : b;
-        firstLeg.push({
-          round: r+1, homeId: home.id, awayId: away.id,
-          homeName: home.name, awayName: away.name,
-          homeTeam: '', awayTeam: '', hg: null, ag: null
-        });
+        firstLeg.push({ round:r+1, homeId:home.id, awayId:away.id, homeName:home.name, awayName:away.name, homeTeam:'', awayTeam:'', hg:null, ag:null });
       }
     }
-    const fixed = list[0], rest = list.slice(1);
-    rest.unshift(rest.pop());
-    list.splice(0, list.length, fixed, ...rest);
+    const fixed = list[0], rest = list.slice(1); rest.unshift(rest.pop()); list.splice(0, list.length, fixed, ...rest);
   }
-
   const fixtures = [...firstLeg];
   if(state.doubleLeg){
-    firstLeg.forEach(m => fixtures.push({
-      round: m.round + rounds, homeId: m.awayId, awayId: m.homeId,
-      homeName: m.awayName, awayName: m.homeName,
-      homeTeam: '', awayTeam: '', hg: null, ag: null
-    }));
+    firstLeg.forEach(m => fixtures.push({ round:m.round+rounds, homeId:m.awayId, awayId:m.homeId, homeName:m.awayName, awayName:m.homeName, homeTeam:'', awayTeam:'', hg:null, ag:null }));
   }
-
   state.fixtures = fixtures;
   save(); renderFixtures(); renderStandings();
 };
 
 function renderStandings(){
-  const rows = state.players.map(p => ({
-    id: p.id, name: p.name, lastTeam: p.currentTeam || '-',
-    o:0, g:0, b:0, m:0, ag:0, yg:0, p:0
-  }));
+  const rows = state.players.map(p => ({ id:p.id, name:p.name, lastTeam:p.currentTeam||'', o:0, g:0, b:0, m:0, ag:0, yg:0, p:0 }));
   const map = Object.fromEntries(rows.map(r=>[r.id,r]));
-
   for(const f of state.fixtures){
     if(f.hg == null || f.ag == null) continue;
     const h = map[f.homeId], a = map[f.awayId];
     if(!h || !a) continue;
-    h.o++; a.o++;
-    h.ag += f.hg; h.yg += f.ag;
-    a.ag += f.ag; a.yg += f.hg;
-    if(f.hg > f.ag){ h.g++; h.p += 3; a.m++; }
-    else if(f.hg < f.ag){ a.g++; a.p += 3; h.m++; }
-    else{ h.b++; a.b++; h.p++; a.p++; }
+    h.o++; a.o++; h.ag += f.hg; h.yg += f.ag; a.ag += f.ag; a.yg += f.hg;
+    if(f.hg > f.ag){ h.g++; h.p += 3; a.m++; } else if(f.hg < f.ag){ a.g++; a.p += 3; h.m++; } else{ h.b++; a.b++; h.p++; a.p++; }
   }
-
   rows.sort((a,b) => b.p - a.p || (b.ag - b.yg) - (a.ag - a.yg) || b.ag - a.ag);
   $('standings').innerHTML = rows.map((x,i)=>`
     <tr>
-      <td>${i+1}</td><td><b>${esc(x.name)}</b></td><td class="muted">${esc(x.lastTeam)}</td>
+      <td>${i+1}</td><td><b>${esc(x.name)}</b></td>
+      <td class="muted">${x.lastTeam ? `${crestImgHtml(x.lastTeam,'crest-sm')} ${esc(x.lastTeam)}` : '-'}</td>
       <td>${x.o}</td><td>${x.g}</td><td>${x.b}</td><td>${x.m}</td>
       <td>${x.ag}</td><td>${x.yg}</td><td>${x.ag - x.yg}</td><td><b>${x.p}</b></td>
     </tr>
   `).join('') || '<tr><td colspan="11">Henüz oyuncu yok.</td></tr>';
+  hydrateCrests();
 }
 
 $('resetAll').onclick = () => {
